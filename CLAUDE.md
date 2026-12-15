@@ -75,7 +75,9 @@ supabase/migrations/   0001 core · 0002 marketplaces · 0003 lucro/recompra · 
                        · 0015 lucro por função protegida · 0016 Produção sem dados pessoais de clientes
                        · 0017-0020 dados de demonstração (admin_seed_demo / admin_remove_demo_data, contas @demo.moldeecor.invalid)
 supabase/seed.sql      categorias e configurações iniciais (produtos de exemplo, desativados pelo catálogo real)
-supabase/catalogo_moldeecor.sql  categorias da fábrica, 5 peças iniciais (sem foto) + banners
+supabase/catalogo_moldeecor.sql  GERADO: 868 peças do site antigo (+30%), atacado em wholesale_prices, banners
+scripts/               importar-catalogo-antigo.mjs + baixar-fotos.mjs (rodam no Actions, branch importar-catalogo),
+                       montar-catalogo.py (data/catalogo-antigo.json -> data/catalogo.json, src/lib/catalogo-demo.json e o SQL)
 supabase/functions/    Edge Functions (Deno, arquivo único cada): ai-assistente (Gemini), frete e etiqueta (Melhor Envio),
                        pagamento + mp-webhook (Mercado Pago), notificar (Resend/WhatsApp), nfe (Focus NFe),
                        pedido-externo (Bling/Tiny/Make, segredo x-integration-secret), integracoes (status das chaves),
@@ -97,7 +99,8 @@ docs/ARQUITETURA.md    fluxos, modelo de dados e plano de sprints
 - `src/app/page.tsx`: faixa de avisos, cabeçalho com busca, menu de categorias, banners do painel (`hero-carousel`)
   + 2 atalhos (cru ou pintado, revenda), selos, categorias com ícone (`lib/editorial.ts`), mais vendidos,
   "Do gesso cru à peça pintada" (#cru-ou-pintado), abas por coleção, revenda, Instagram.
-- Ainda sem fotos da fábrica: produto sem foto mostra o símbolo. Não use fotos geradas por IA como se fossem produtos.
+- Catálogo: 868 peças importadas do site antigo, fotos em `public/produtos/<slug>.webp` (900 px). Preço = antigo + 30%
+  (varejo e atacado), arredondado a R$ 0,10. Produto sem foto mostra o símbolo. Não use fotos geradas por IA como produto.
 - Não prometa o que o banco não diz: frete grátis só se `settings.free_shipping_min_cents` existir; parcelamento só
   depois do Mercado Pago configurado.
 ## Comandos

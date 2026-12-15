@@ -9,7 +9,7 @@ export function ProductImage({ src, alt, seed = 0, className }: { src?: string |
   const url = imageUrl(src);
   if (url) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={url} alt={alt} loading="lazy" className={cn("size-full object-cover", className)} />;
+    return <img src={url} alt={alt} loading="lazy" className={cn("size-full bg-white object-contain p-[4%]", className)} />;
   }
   return (
     <div className={cn("grid size-full place-items-center", TINTS[seed % TINTS.length], className)} role="img" aria-label={`${alt} (foto em breve)`}>

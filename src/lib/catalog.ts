@@ -1,4 +1,5 @@
 // Leitura do catálogo público (RLS deixa anon ver só o que está ativo).
+import CATALOGO from "./catalogo-demo.json";
 import { getSupabase, isSupabaseConfigured } from "./supabase/client";
 
 export type Category = { id: string; name: string; slug: string; image_url: string | null; sort_order: number };
@@ -43,7 +44,7 @@ export const minPrice = (p: Product) => {
 };
 
 // ---- Catálogo de reserva (mesmo de supabase/catalogo_moldeecor.sql) ----
-// Usado quando o Supabase não responde, para o site nunca abrir vazio. Sem fotos até a fábrica fotografar as peças.
+// Usado quando o Supabase não responde, para o site nunca abrir vazio. Peças e fotos vêm do site antigo (+30% no preço).
 export const DEMO_CATEGORIES: Category[] = [
   { id: "c1", name: "Religiões", slug: "religioes", image_url: null, sort_order: 1 },
   { id: "c2", name: "Animais", slug: "animais", image_url: null, sort_order: 2 },
@@ -53,21 +54,27 @@ export const DEMO_CATEGORIES: Category[] = [
   { id: "c6", name: "Diversificado", slug: "diversificado", image_url: null, sort_order: 6 },
 ];
 const v = (id: string, name: string, price: number, compare: number | null = null): Variant => ({ id, sku: id, name, attributes: {}, retail_price_cents: price, compare_at_price_cents: compare, active: true, sort_order: 0 });
-const cat = (slug: string) => { const c = DEMO_CATEGORIES.find((x) => x.slug === slug)!; return { name: c.name, slug: c.slug }; };
-const base = { is_customizable: false, customization_schema: [] as CustomField[], production_days: 0, sold_retail: true, featured: true, images: [] as string[] };
-export const DEMO_PRODUCTS: Product[] = [
-  { ...base, id: "p1", name: "Nossa Senhora de Nazaré", slug: "nossa-senhora-de-nazare", description: "Imagem de gesso de Nossa Senhora de Nazaré, crua e pronta para pintar. 28 x 17 cm.", dimensions: "28 x 17 cm", category_id: "c1", categories: cat("religioes"), product_variants: [v("MC-NSN-28", "Crua, para pintar", 1000)] },
-  { ...base, id: "p2", name: "Deusa Hécate", slug: "deusa-hecate", description: "Imagem de gesso da deusa Hécate, crua e pronta para pintar. 22 x 10 cm.", dimensions: "22 x 10 cm", category_id: "c1", categories: cat("religioes"), product_variants: [v("MC-HEC-22", "Crua, para pintar", 800)] },
-  { ...base, id: "p3", name: "Pantera P", slug: "pantera-p", description: "Pantera sentada em gesso, crua e pronta para pintar. 25 x 17 cm.", dimensions: "25 x 17 cm", category_id: "c2", categories: cat("animais"), product_variants: [v("MC-PAN-25", "Crua, para pintar", 1000)] },
-  { ...base, id: "p4", name: "Pantera Correndo P", slug: "pantera-correndo-p", description: "Pantera correndo em gesso, crua e pronta para pintar. 10 x 36 cm.", dimensions: "10 x 36 cm", category_id: "c2", categories: cat("animais"), product_variants: [v("MC-PCR-36", "Crua, para pintar", 1500)] },
-  { ...base, id: "p5", name: "Cigana", slug: "cigana", description: "Imagem de gesso de cigana, crua e pronta para pintar. 43 x 18 cm.", dimensions: "43 x 18 cm", category_id: "c3", categories: cat("etnias"), product_variants: [v("MC-CIG-43", "Crua, para pintar", 1200)] },
-];
-const B = (id: string, title: string, subtitle: string, cta_label: string, cta_href: string, theme: Banner["theme"]): Banner =>
-  ({ id, title, subtitle, cta_label, cta_href, image_url: null, image_mobile_url: null, text_side: "left", dark_text: true, side_image_url: "/logo-moldeecor.svg", theme });
+const catOf = new Map(DEMO_CATEGORIES.map((c) => [c.slug, c]));
+/** Linha compacta gerada por scripts/montar-catalogo.py: [slug, nome, medidas, ref, categoria, preço em centavos, lançamento]. */
+type Row = [string, string, string, string, string, number, number];
+export const DEMO_PRODUCTS: Product[] = (CATALOGO as Row[]).map(([slug, name, dims, ref, cat, price, launch], i) => {
+  const c = catOf.get(cat) ?? DEMO_CATEGORIES[5];
+  return {
+    id: `p${i + 1}`, name, slug, reference: ref || null, dimensions: dims || null,
+    description: `${name} em gesso cru, feita na nossa fábrica em São Paulo e pronta para pintar.${dims ? ` Medidas (altura x largura): ${dims}.` : ""}\n\nQuer a peça já pintada? Combine as cores pelo WhatsApp.`,
+    images: [`/produtos/${slug}.webp`], is_customizable: false, customization_schema: [], production_days: 0,
+    sold_retail: true, featured: launch === 1, category_id: c.id, categories: { name: c.name, slug: c.slug },
+    product_variants: [v(ref ? `MC-${ref}` : `MC-${slug}`, "Crua, para pintar", price)],
+  };
+});
+/** Compara textos sem acento e sem maiúsculas (busca da loja). */
+export const fold = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const B = (id: string, title: string, subtitle: string, cta_label: string, cta_href: string, side: string, theme: Banner["theme"]): Banner =>
+  ({ id, title, subtitle, cta_label, cta_href, image_url: null, image_mobile_url: null, text_side: "left", dark_text: true, side_image_url: `/produtos/${side}.webp`, theme });
 export const DEMO_BANNERS: Banner[] = [
-  B("b1", "Do gesso cru à peça pintada", "Peças feitas na nossa fábrica em São Paulo. Compre cru para pintar e revender, ou pintado para decorar.", "Ver catálogo", "/produtos/", "linho"),
-  B("b2", "Atacado a partir de R$ 300", "Misture modelos e tamanhos no mesmo pedido. Preço de fábrica para lojas, artesãos e revendedores.", "Quero revender", "/revenda/", "rosa"),
-  B("b3", "Imagens religiosas e esotéricas", "Santos, deusas, ciganas e orixás em vários tamanhos, prontos para pintar.", "Ver religiões", "/produtos/?categoria=religioes", "azul"),
+  B("b1", "Do gesso cru à peça pintada", "Peças feitas na nossa fábrica em São Paulo. Compre cru para pintar e revender, ou pintado para decorar.", "Ver catálogo", "/produtos/", "nossa-senhora-de-nazare-28x17", "linho"),
+  B("b2", "Atacado a partir de R$ 300", "Misture modelos e tamanhos no mesmo pedido. Preço de fábrica para lojas, artesãos e revendedores.", "Quero revender", "/revenda/", "pantera-correndo-p-10x36", "rosa"),
+  B("b3", "Imagens religiosas e esotéricas", "Santos, deusas, ciganas e orixás em vários tamanhos, prontos para pintar.", "Ver religiões", "/produtos/?categoria=religioes", "cigana-43x18", "azul"),
 ];
 
 export async function fetchCategories(): Promise<Category[]> {
@@ -87,8 +94,9 @@ export async function fetchBanners(): Promise<Banner[]> {
 export async function fetchProducts(opts: { featured?: boolean; categorySlug?: string; q?: string } = {}): Promise<Product[]> {
   const filterDemo = (list: Product[]) =>
     list.filter((p) =>
+      (!opts.featured || p.featured) &&
       (!opts.categorySlug || p.categories?.slug === opts.categorySlug) &&
-      (!opts.q || p.name.toLowerCase().includes(opts.q.toLowerCase())));
+      (!opts.q || fold(`${p.name} ${p.reference ?? ""}`).includes(fold(opts.q))));
   if (!isSupabaseConfigured) return filterDemo(DEMO_PRODUCTS);
   let query = getSupabase().from("products").select(PRODUCT_SELECT).eq("active", true).order("featured", { ascending: false }).order("name");
   if (opts.featured) query = query.eq("featured", true);

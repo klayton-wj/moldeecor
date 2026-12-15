@@ -9,7 +9,6 @@ import { fetchProduct, fetchWholesalePrices, type Product } from "@/lib/catalog"
 import { cart } from "@/lib/cart";
 import { getSupabase, isSupabaseConfigured } from "@/lib/supabase/client";
 import { ProductReviews, RatingSummary } from "@/components/store/reviews";
-import { Gift } from "lucide-react";
 import { brl, cn, whatsappLink } from "@/lib/utils";
 
 const THREAD_HEX: Record<string, string> = { Rosa: "#d97f9b", Azul: "#4f93c2", Bege: "#a8865e", "Verde água": "#4fa69a", Cinza: "#7c8696" };
@@ -171,7 +170,6 @@ export function ProductDetail({ slug, initial }: { slug: string; initial?: Produ
           )}
           <div className="mt-2 flex flex-wrap gap-x-5">
             <a href={whatsappLink(waText)} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center font-bold text-elefante-600 hover:underline">Prefere comprar pelo WhatsApp?</a>
-            <Link href={`/listas/?add=${variant.id}`} className="inline-flex min-h-11 items-center gap-1.5 font-bold text-rosa hover:underline"><Gift className="size-4" aria-hidden /> Pôr na lista de chá de bebê</Link>
           </div>
 
           {product.production_days > 0 && (

@@ -25,13 +25,16 @@ function useProducts(opts: { featured?: boolean; categorySlug?: string }) {
 }
 
 /** Prateleira que rola de lado, com setas no computador. */
+/** Uma prateleira mostra no máximo 16 peças; o resto fica no "Ver todos". */
+const ROW_MAX = 16;
+
 export function ProductRow({ list, ws }: { list: Product[] | null; ws: Record<string, number> }) {
   const ref = useRef<HTMLDivElement>(null);
   const move = (d: number) => ref.current?.scrollBy({ left: d * ref.current.clientWidth * 0.8, behavior: "smooth" });
   return (
     <div className="relative">
       <div ref={ref} className="no-scrollbar -mx-5 flex snap-x gap-4 overflow-x-auto px-5 pb-6 pt-1" aria-busy={!list}>
-        {(list ?? Array.from({ length: 4 }, () => null)).map((p, i) => (
+        {(list?.slice(0, ROW_MAX) ?? Array.from({ length: 4 }, () => null)).map((p, i) => (
           <div key={p?.id ?? i} className="w-[68vw] max-w-72 shrink-0 snap-start sm:w-64">
             {p ? (
               <ProductCard product={p} seed={i} wholesaleFrom={(() => { const v = p.product_variants.map((x) => ws[x.id]).filter((x): x is number => x !== undefined); return v.length ? Math.min(...v) : undefined; })()} />
@@ -51,8 +54,8 @@ export function FeaturedShelf() {
   return (
     <section className="mx-auto max-w-7xl px-5 pt-16" aria-labelledby="queridinhos-h">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <SectionTitle kicker="os mais pedidos">
-          <span id="queridinhos-h">Mais vendidos</span>
+        <SectionTitle kicker="acabaram de sair do molde">
+          <span id="queridinhos-h">Lançamentos</span>
         </SectionTitle>
         <Link href="/produtos/" className="shrink-0 rounded-full border-2 border-tinta/15 px-5 py-2 font-extrabold hover:border-tinta">Ver tudo</Link>
       </div>
