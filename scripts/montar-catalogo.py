@@ -3,6 +3,7 @@
 import json, re, html, unicodedata, collections, sys, os
 sys.path.insert(0, os.path.dirname(__file__))
 from secoes import SECOES, secao
+from descricoes import descrever, seo, FIXOS
 
 AUMENTO = 1.30
 ps = json.load(open('data/catalogo-antigo.json'))['products']
@@ -77,6 +78,13 @@ print(sum(1 for o in out if o['painted_cents']), 'peças com opção pintada')
 # 1) Catálogo de reserva do site (usado enquanto o banco não está ligado): lista compacta
 compact = [[o['slug'], o['name'], o['dims'] or '', o['ref'] or '', o['category'], o['retail_cents'], 1 if o['launch'] else 0, o['painted_cents']] for o in out]
 json.dump(compact, open('src/lib/catalogo-demo.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+for o in out:
+    o['description'] = descrever(o['name'], o['category'], o['dims'], o['ref'], o['painted_cents'] > 0)
+    o['seo_description'] = seo(o['name'], o['category'], o['dims'])
+# Só o primeiro parágrafo (o que muda de peça para peça) vai para o site, num arquivo que só a página
+# da peça carrega; os parágrafos fixos vão em src/lib/descricao-fixa.json (usados por src/lib/describe.ts).
+json.dump({o['slug']: o['description'].split('\n\n')[0] for o in out}, open('src/lib/catalogo-descricoes.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+json.dump(FIXOS, open('src/lib/descricao-fixa.json', 'w'), ensure_ascii=False, indent=1)
 json.dump([[slug, nome, ordem] for slug, nome, ordem in SECOES], open('src/lib/secoes.json', 'w'), ensure_ascii=False)
 
 # 2) SQL para o Supabase (todas as peças, preço de varejo e de atacado)
@@ -84,7 +92,7 @@ def q(s): return "'" + str(s).replace("'", "''") + "'" if s is not None else 'nu
 rows = []
 for o in out:
     cat = o['category']
-    rows.append(f"({q(cat)},{q(o['name'])},{q(o['slug'])},{q(o['dims'])},{q(o['ref'])},{q('MC-' + (o['ref'] or o['slug'][:20].upper()))},{o['retail_cents']},{o['wholesale_cents']},{'true' if o['launch'] else 'false'},{o['painted_cents']},{o['painted_wholesale_cents']})")
+    rows.append(f"({q(cat)},{q(o['name'])},{q(o['slug'])},{q(o['dims'])},{q(o['ref'])},{q('MC-' + (o['ref'] or o['slug'][:20].upper()))},{o['retail_cents']},{o['wholesale_cents']},{'true' if o['launch'] else 'false'},{o['painted_cents']},{o['painted_wholesale_cents']},{q(o['description'])},{q(o['seo_description'])})")
 slugs = ", ".join(q(x[0]) for x in SECOES)
 cats_sql = (f"-- Seções da loja (scripts/secoes.py). As antigas saem da vitrine.\n"
             f"update public.categories set active = false where slug not in ({slugs});\n\n"

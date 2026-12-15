@@ -2,14 +2,14 @@
 
 insert into public.products (category_id, name, slug, description, images, featured, reference, dimensions, seo_title, seo_description)
 select c.id, t.name, t.slug,
-  format(E'%s em gesso cru, feita na nossa fábrica em São Paulo e pronta para pintar.%s\n\nQuer a peça já pintada? Combine as cores pelo WhatsApp.',
-         t.name, coalesce(E'\nMedidas (altura x largura): ' || t.dims || '.', '')),
+  t.description,
   array['/produtos/' || t.slug || '.webp'], t.launch, t.ref, t.dims,
   t.name || coalesce(' ' || t.dims, '') || ' em gesso | Molde & Cor',
-  t.name || ' em gesso cru para pintar' || coalesce(', ' || t.dims, '') || '. Direto da fábrica Molde & Cor em São Paulo. Atacado a partir de R$ 300.'
+  t.seo_description
 from _cat t join public.categories c on c.slug = t.cat
 on conflict (slug) do update set category_id = excluded.category_id, name = excluded.name, images = excluded.images,
-  featured = excluded.featured, reference = excluded.reference, dimensions = excluded.dimensions, active = true;
+  featured = excluded.featured, reference = excluded.reference, dimensions = excluded.dimensions,
+  description = excluded.description, seo_title = excluded.seo_title, seo_description = excluded.seo_description, active = true;
 
 insert into public.product_variants (product_id, sku, name, attributes, retail_price_cents, weight_grams)
 select p.id, t.sku, 'Crua, para pintar', '{"acabamento":"Cru"}', t.retail, 500

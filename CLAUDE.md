@@ -78,7 +78,8 @@ supabase/seed.sql      categorias e configurações iniciais (produtos de exempl
 supabase/catalogo_moldeecor.sql  GERADO: 868 peças do site antigo (+30%), atacado em wholesale_prices, banners
 scripts/               importar-catalogo-antigo.mjs + baixar-fotos.mjs (rodam no Actions, branch importar-catalogo),
                        montar-catalogo.py (data/catalogo-antigo.json -> data/catalogo.json, src/lib/catalogo-demo.json e o SQL),
-                       secoes.py = as 12 seções da loja e a regra (nome da peça -> seção) + AJUSTES revisados à mão
+                       secoes.py = as 12 seções da loja e a regra (nome da peça -> seção) + AJUSTES revisados à mão,
+                       descricoes.py = descrição de cada peça (abertura por tipo/seção + parágrafos FIXOS iguais para todas)
 supabase/functions/    Edge Functions (Deno, arquivo único cada): ai-assistente (Gemini), frete e etiqueta (Melhor Envio),
                        pagamento + mp-webhook (Mercado Pago), notificar (Resend/WhatsApp), nfe (Focus NFe),
                        pedido-externo (Bling/Tiny/Make, segredo x-integration-secret), integracoes (status das chaves),
@@ -106,6 +107,9 @@ docs/ARQUITETURA.md    fluxos, modelo de dados e plano de sprints
   (`?categoria=religioes`, `diversificado`, `animados`) caem na seção nova por `CATEGORY_ALIASES`.
 - Catálogo: 868 peças importadas do site antigo, fotos em `public/produtos/<slug>.webp` (900 px). Preço = antigo + 30%
   (varejo e atacado), arredondado a R$ 0,10. Produto sem foto mostra o símbolo. Não use fotos geradas por IA como produto.
+- Página da peça: Ficha técnica (medidas, referência, material, acabamentos, seção) + Descrição em parágrafos
+  (dica de pintura em destaque). Sem banco, o 1º parágrafo vem de `lib/catalogo-descricoes.json` (carregado só ali)
+  e o resto de `lib/descricao-fixa.json`, juntados por `lib/describe.ts`. Descrição só afirma o que vale para toda peça.
 - Lista de produtos (`/produtos/`): filtros de tamanho (maior medida), preço da peça crua, "também vendida pintada" e
   ordem, na URL (`tam`, `preco`, `pintadas`, `ordem`). Regras em `lib/filters.ts` (com testes); tela em
   `components/store/product-filters.tsx` (lateral no computador, gaveta no celular).

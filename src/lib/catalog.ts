@@ -117,7 +117,10 @@ export async function fetchProducts(opts: { featured?: boolean; categorySlug?: s
 }
 
 export async function fetchProduct(slug: string): Promise<Product | null> {
-  if (!isSupabaseConfigured) return DEMO_PRODUCTS.find((p) => p.slug === slug) ?? null;
+  if (!isSupabaseConfigured) {
+    const p = DEMO_PRODUCTS.find((x) => x.slug === slug);
+    return p ? (await import("./describe")).withDescription(p) : null;
+  }
   const { data } = await getSupabase().from("products").select(PRODUCT_SELECT).eq("slug", slug).eq("active", true).maybeSingle();
   if (!data) return null;
   const p = data as unknown as Product;

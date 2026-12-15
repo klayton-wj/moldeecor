@@ -181,12 +181,8 @@ export function ProductDetail({ slug, initial }: { slug: string; initial?: Produ
           {product.production_days > 0 && variant.attributes?.acabamento !== "Cru" && (
             <p className="mt-6 rounded-2xl bg-nuvem p-4 text-[0.95rem]">Peça feita sob encomenda: produção em até <strong>{product.production_days} dias úteis</strong> depois da confirmação do pagamento, mais o prazo de entrega.</p>
           )}
-          {product.description && (
-            <div className="mt-8">
-              <h2 className="text-2xl">Descrição</h2>
-              <p className="mt-2 whitespace-pre-line text-tinta-soft">{product.description}</p>
-            </div>
-          )}
+          <TechSheet product={product} />
+          {product.description && <Description text={product.description} />}
         </div>
       </div>
 
@@ -261,6 +257,46 @@ function Gallery({ images, name, photo, setPhoto, overlay }: { images: string[];
           ))}
         </ul>
       )}
+    </div>
+  );
+}
+
+/** Ficha técnica: o que o cliente procura antes de comprar (medida, referência, material, acabamentos). */
+function TechSheet({ product }: { product: Product }) {
+  const rows: [string, string][] = [
+    ...(product.dimensions ? [["Medidas", `${product.dimensions} (altura x largura)`] as [string, string]] : []),
+    ...(product.reference ? [["Referência", product.reference] as [string, string]] : []),
+    ["Material", "Gesso"],
+    ["Acabamento", product.product_variants.filter((v) => v.active).map((v) => v.name).join(" ou ")],
+    ...(product.categories ? [["Seção", product.categories.name] as [string, string]] : []),
+  ];
+  return (
+    <div className="mt-8">
+      <h2 className="text-2xl">Ficha técnica</h2>
+      <dl className="mt-3 divide-y divide-tinta/8 rounded-2xl bg-white">
+        {rows.map(([k, v]) => (
+          <div key={k} className="grid grid-cols-[8rem_1fr] gap-3 px-4 py-3 text-[0.95rem]">
+            <dt className="font-bold">{k}</dt><dd className="text-tinta-soft">{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+/** Descrição em parágrafos; a dica de pintura ganha um destaque. */
+function Description({ text }: { text: string }) {
+  const parts = text.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
+  return (
+    <div className="mt-8">
+      <h2 className="text-2xl">Descrição</h2>
+      <div className="mt-3 flex flex-col gap-3 leading-relaxed">
+        {parts.map((t, i) => {
+          const tip = t.match(/^(Dica para pintar:)\s*(.*)$/s);
+          if (tip) return <p key={i} className="rounded-2xl bg-sol-100 p-4 text-[0.95rem]"><strong>{tip[1]}</strong> {tip[2]}</p>;
+          return <p key={i} className={i === 0 ? "text-lg text-tinta" : "text-tinta-soft"}>{t}</p>;
+        })}
+      </div>
     </div>
   );
 }
