@@ -1,5 +1,7 @@
-# Baixa o catálogo do site antigo (centraldogessoartesanatos.com.br) e grava data/catalogo-antigo.json
-# no próprio branch. Roda quando alguém envia algo ao branch "importar-catalogo" ou pelo botão em Actions.
+# Baixa o catálogo e as fotos do site antigo (centraldogessoartesanatos.com.br).
+# Roda quando alguém envia algo ao branch "importar-catalogo" ou pelo botão em Actions.
+# 1) sem data/catalogo-antigo.json: baixa a lista de produtos;
+# 2) com data/catalogo.json: baixa as fotos para public/produtos/.
 name: Importar catálogo antigo
 
 on:
@@ -18,11 +20,18 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - run: node scripts/importar-catalogo-antigo.mjs
+      - name: Lista de produtos
+        if: hashFiles('data/catalogo-antigo.json') == ''
+        run: node scripts/importar-catalogo-antigo.mjs
+      - name: Fotos
+        if: hashFiles('data/catalogo.json') != ''
+        run: |
+          npm install --no-save --no-package-lock sharp@0.34
+          node scripts/baixar-fotos.mjs
       - name: Gravar o resultado
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add data/catalogo-antigo.json
-          git commit -m "chore: catálogo do site antigo [skip ci]" || echo "sem mudanças"
+          git add data public/produtos 2>/dev/null || git add data
+          git commit -m "chore: catálogo e fotos do site antigo [skip ci]" || echo "sem mudanças"
           git push origin HEAD:${GITHUB_REF_NAME}
