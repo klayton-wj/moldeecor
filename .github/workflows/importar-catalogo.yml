@@ -9,6 +9,9 @@ on:
     branches: [importar-catalogo]
   workflow_dispatch:
 
+env:
+  LIMIT: "5"
+
 permissions:
   contents: write
 
