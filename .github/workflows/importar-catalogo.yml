@@ -1,0 +1,28 @@
+# Baixa o catálogo do site antigo (centraldogessoartesanatos.com.br) e grava data/catalogo-antigo.json
+# no próprio branch. Roda quando alguém envia algo ao branch "importar-catalogo" ou pelo botão em Actions.
+name: Importar catálogo antigo
+
+on:
+  push:
+    branches: [importar-catalogo]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  importar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node scripts/importar-catalogo-antigo.mjs
+      - name: Gravar o resultado
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add data/catalogo-antigo.json
+          git commit -m "chore: catálogo do site antigo [skip ci]" || echo "sem mudanças"
+          git push origin HEAD:${GITHUB_REF_NAME}
