@@ -90,14 +90,17 @@ export function StoreHeader() {
       </div>
 
       <nav aria-label="Categorias" className="hidden border-t border-tinta/8 lg:block">
-        <ul className="mx-auto flex max-w-7xl items-center gap-2 px-5 py-2.5 text-[0.95rem] font-extrabold">
-          <li><Link href="/produtos/" className="block rounded-full px-4 py-2 hover:bg-nuvem">Todos os produtos</Link></li>
+        <div className="mx-auto flex max-w-7xl items-center gap-2 px-5 py-2.5 text-[0.95rem] font-extrabold">
+        <ul className="flex min-w-0 flex-1 flex-wrap items-center gap-x-0.5 gap-y-1 whitespace-nowrap">
+          <li><Link href="/produtos/" className="block rounded-full px-3 py-1.5 hover:bg-nuvem">Todos</Link></li>
           {cats.map((c, i) => (
-            <li key={c.id}><Link href={`/produtos/?categoria=${c.slug}`} className={cn("block rounded-full px-4 py-2 transition-colors", CHIP[i % CHIP.length])}>{c.name}</Link></li>
+            <li key={c.id}><Link href={`/produtos/?categoria=${c.slug}`} className={cn("block rounded-full px-3 py-1.5 transition-colors", CHIP[i % CHIP.length])}>{c.name}</Link></li>
           ))}
-          <li className="ml-auto"><Link href="/#cru-ou-pintado" className="flex items-center gap-1.5 rounded-full px-4 py-2 text-rosa hover:bg-algodao-100"><Paintbrush className="size-4" aria-hidden /> Cru ou pintado</Link></li>
+        </ul>
+        <ul className="flex shrink-0 items-center gap-2 whitespace-nowrap">
           <li><Link href="/revenda/" className="block rounded-full bg-rosa px-5 py-2 text-white hover:bg-rosa-escuro">Seja revendedor</Link></li>
         </ul>
+        </div>
       </nav>
 
       {/* Menu do celular */}

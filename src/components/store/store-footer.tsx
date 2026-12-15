@@ -22,7 +22,8 @@ export function StoreFooter() {
           <h2 className="text-xl text-sol">Compre</h2>
           <ul className="mt-2 flex flex-col text-[0.95rem]">
             <li><Link href="/produtos/" className="inline-flex min-h-11 items-center hover:text-white hover:underline">Todos os produtos</Link></li>
-            <li><Link href="/produtos/?categoria=religioes" className="inline-flex min-h-11 items-center hover:text-white hover:underline">Religiões</Link></li>
+            <li><Link href="/produtos/?categoria=umbanda-candomble" className="inline-flex min-h-11 items-center hover:text-white hover:underline">Umbanda e Candomblé</Link></li>
+            <li><Link href="/produtos/?categoria=catolicos" className="inline-flex min-h-11 items-center hover:text-white hover:underline">Santos e Arte Sacra</Link></li>
             <li><Link href="/produtos/?categoria=animais" className="inline-flex min-h-11 items-center hover:text-white hover:underline">Animais</Link></li>
             <li><Link href="/revenda/" className="inline-flex min-h-11 items-center hover:text-white hover:underline">Revenda e atacado</Link></li>
           </ul>

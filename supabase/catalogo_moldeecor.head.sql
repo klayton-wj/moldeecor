@@ -19,17 +19,7 @@ update public.settings set
   wholesale_min_first_order_cents = 30000,
   wholesale_min_reorder_cents = 30000;
 
-update public.categories set active = false
-where slug not in ('religioes', 'animais', 'etnias', 'animados', 'vasos-e-colunas', 'diversificado');
-
-insert into public.categories (name, slug, sort_order) values
-  ('Religiões', 'religioes', 1),
-  ('Animais', 'animais', 2),
-  ('Etnias', 'etnias', 3),
-  ('Animados', 'animados', 4),
-  ('Vasos e Colunas', 'vasos-e-colunas', 5),
-  ('Diversificado', 'diversificado', 6)
-on conflict (slug) do update set name = excluded.name, sort_order = excluded.sort_order, active = true;
+-- {{CATEGORIAS}}
 
 drop table if exists _cat;
 create temp table _cat (cat text, name text, slug text, dims text, ref text, sku text, retail int, wholesale int, launch boolean, painted int, painted_wholesale int);

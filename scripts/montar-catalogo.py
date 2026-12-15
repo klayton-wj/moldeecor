@@ -1,6 +1,8 @@
 # Lê data/catalogo-antigo.json (baixado do site antigo) e gera data/catalogo.json limpo,
 # com os preços +30% (pedido do dono: mesmos produtos, 30% a mais).
-import json, re, html, unicodedata, collections
+import json, re, html, unicodedata, collections, sys, os
+sys.path.insert(0, os.path.dirname(__file__))
+from secoes import SECOES, secao
 
 AUMENTO = 1.30
 ps = json.load(open('data/catalogo-antigo.json'))['products']
@@ -16,7 +18,6 @@ def dez(c):
 def money(s):
     return round(float(s.replace('.', '').replace(',', '.')) * 100)
 
-ANIMAL = r'(pantera|leao|leoa|onca|tigre|cachorr|cao|gato|gata|cavalo|egua|boi|vaca|touro|aguia|coruja|urso|tucano|arara|papagaio|galo|galinha|pato|coelho|sapo|tartaruga|peixe|golfinho|lobo|macaco|girafa|zebra|porco|ovelha|carneiro|cisne|garca|flamingo|pinguim|capivara|passaro|beija-flor|jacare|camelo|rinoceronte|hipopotamo|veado|cervo|raposa|esquilo|pavao|buldog|beagle|poodle|pitbull)(-|$)'
 PRI = ['vasos-e-colunas', 'animais', 'animados', 'etnias', 'religioes', 'diversificados']
 out, seen = [], collections.Counter()
 for p in ps:
@@ -38,9 +39,8 @@ for p in ps:
         varejo = round(atac * 1.25)
     cats = [c['slug'] for c in p['categories']]
     cat = next((c for c in PRI if c in cats), 'diversificados')
-    # O site antigo deixou alguns bichos em Religiões/Diversificados (ex.: Pantera P): corrige pelo nome
-    if cat in ('religioes', 'diversificados') and re.match(ANIMAL, slugify(n)):
-        cat = 'animais'
+    # O site antigo misturava as seções: cada peça vai para a sua pelo nome (scripts/secoes.py)
+    cat = secao(n, cat)
     base = slugify(n + (' ' + dims.replace(' cm', '').replace(' ', '') if dims else ''))
     seen[base] += 1
     slug = base if seen[base] == 1 else f"{base}-{ref or seen[base]}"
@@ -73,20 +73,24 @@ json.dump(out, open('data/catalogo.json', 'w'), ensure_ascii=False, indent=0)
 print(sum(1 for o in out if o['painted_cents']), 'peças com opção pintada')
 
 # ---- Saídas para o site ----
-CAT = {'religioes': ('c1', 'Religiões'), 'animais': ('c2', 'Animais'), 'etnias': ('c3', 'Etnias'),
-       'animados': ('c4', 'Animados'), 'vasos-e-colunas': ('c5', 'Vasos e Colunas'), 'diversificados': ('c6', 'Diversificado')}
-SLUG = {'diversificados': 'diversificado'}
 
 # 1) Catálogo de reserva do site (usado enquanto o banco não está ligado): lista compacta
-compact = [[o['slug'], o['name'], o['dims'] or '', o['ref'] or '', SLUG.get(o['category'], o['category']), o['retail_cents'], 1 if o['launch'] else 0, o['painted_cents']] for o in out]
+compact = [[o['slug'], o['name'], o['dims'] or '', o['ref'] or '', o['category'], o['retail_cents'], 1 if o['launch'] else 0, o['painted_cents']] for o in out]
 json.dump(compact, open('src/lib/catalogo-demo.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+json.dump([[slug, nome, ordem] for slug, nome, ordem in SECOES], open('src/lib/secoes.json', 'w'), ensure_ascii=False)
 
 # 2) SQL para o Supabase (todas as peças, preço de varejo e de atacado)
 def q(s): return "'" + str(s).replace("'", "''") + "'" if s is not None else 'null'
 rows = []
 for o in out:
-    cat = SLUG.get(o['category'], o['category'])
+    cat = o['category']
     rows.append(f"({q(cat)},{q(o['name'])},{q(o['slug'])},{q(o['dims'])},{q(o['ref'])},{q('MC-' + (o['ref'] or o['slug'][:20].upper()))},{o['retail_cents']},{o['wholesale_cents']},{'true' if o['launch'] else 'false'},{o['painted_cents']},{o['painted_wholesale_cents']})")
-sql = open('supabase/catalogo_moldeecor.head.sql').read() + ",\n".join(rows) + open('supabase/catalogo_moldeecor.tail.sql').read()
+slugs = ", ".join(q(x[0]) for x in SECOES)
+cats_sql = (f"-- Seções da loja (scripts/secoes.py). As antigas saem da vitrine.\n"
+            f"update public.categories set active = false where slug not in ({slugs});\n\n"
+            "insert into public.categories (name, slug, sort_order) values\n"
+            + ",\n".join(f"  ({q(nome)}, {q(slug)}, {ordem})" for slug, nome, ordem in SECOES)
+            + "\non conflict (slug) do update set name = excluded.name, sort_order = excluded.sort_order, active = true;")
+sql = open('supabase/catalogo_moldeecor.head.sql').read().replace('-- {{CATEGORIAS}}', cats_sql) + ",\n".join(rows) + open('supabase/catalogo_moldeecor.tail.sql').read()
 open('supabase/catalogo_moldeecor.sql', 'w').write(sql)
 print('catalogo-demo.json e catalogo_moldeecor.sql gerados')

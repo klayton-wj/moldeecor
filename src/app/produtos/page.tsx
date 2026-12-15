@@ -7,12 +7,13 @@ import { StoreFooter, WhatsAppFloat } from "@/components/store/store-footer";
 import { ProductGrid } from "@/components/store/featured-products";
 import { useProductFilters } from "@/components/store/product-filters";
 import { EMPTY_FILTERS, filtersFromParams, filtersToQuery, type Filters } from "@/lib/filters";
-import { fetchCategories, DEMO_CATEGORIES, type Category } from "@/lib/catalog";
+import { CATEGORY_ALIASES, fetchCategories, DEMO_CATEGORIES, type Category } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
 function Lista() {
   const params = useSearchParams();
-  const categoria = params.get("categoria") ?? undefined;
+  const raw = params.get("categoria") ?? undefined;
+  const categoria = raw ? CATEGORY_ALIASES[raw] ?? raw : undefined;
   const q = params.get("q") ?? undefined;
   const router = useRouter();
   const filters = useMemo(() => filtersFromParams(new URLSearchParams(params.toString())), [params]);

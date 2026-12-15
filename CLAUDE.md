@@ -77,7 +77,8 @@ supabase/migrations/   0001 core · 0002 marketplaces · 0003 lucro/recompra · 
 supabase/seed.sql      categorias e configurações iniciais (produtos de exemplo, desativados pelo catálogo real)
 supabase/catalogo_moldeecor.sql  GERADO: 868 peças do site antigo (+30%), atacado em wholesale_prices, banners
 scripts/               importar-catalogo-antigo.mjs + baixar-fotos.mjs (rodam no Actions, branch importar-catalogo),
-                       montar-catalogo.py (data/catalogo-antigo.json -> data/catalogo.json, src/lib/catalogo-demo.json e o SQL)
+                       montar-catalogo.py (data/catalogo-antigo.json -> data/catalogo.json, src/lib/catalogo-demo.json e o SQL),
+                       secoes.py = as 12 seções da loja e a regra (nome da peça -> seção) + AJUSTES revisados à mão
 supabase/functions/    Edge Functions (Deno, arquivo único cada): ai-assistente (Gemini), frete e etiqueta (Melhor Envio),
                        pagamento + mp-webhook (Mercado Pago), notificar (Resend/WhatsApp), nfe (Focus NFe),
                        pedido-externo (Bling/Tiny/Make, segredo x-integration-secret), integracoes (status das chaves),
@@ -99,6 +100,10 @@ docs/ARQUITETURA.md    fluxos, modelo de dados e plano de sprints
 - `src/app/page.tsx`: faixa de avisos, cabeçalho com busca, menu de categorias, banners do painel (`hero-carousel`)
   + 2 atalhos (cru ou pintado, revenda), selos, categorias com ícone (`lib/editorial.ts`), mais vendidos,
   "Do gesso cru à peça pintada" (#cru-ou-pintado), abas por coleção, revenda, Instagram.
+- Seções: Santos e Arte Sacra, Umbanda e Candomblé, Esotérico e Mitologia, Budas e Oriental, Africanas e Etnias, Animais,
+  Cachorros e Gatos, Personagens, Futebol, Natal e Datas, Decoração e Esculturas, Vasos/Colunas/Pedestais. Peça nova
+  em seção errada: ajuste em `scripts/secoes.py` (AJUSTES) e rode `python3 scripts/montar-catalogo.py`. Endereços antigos
+  (`?categoria=religioes`, `diversificado`, `animados`) caem na seção nova por `CATEGORY_ALIASES`.
 - Catálogo: 868 peças importadas do site antigo, fotos em `public/produtos/<slug>.webp` (900 px). Preço = antigo + 30%
   (varejo e atacado), arredondado a R$ 0,10. Produto sem foto mostra o símbolo. Não use fotos geradas por IA como produto.
 - Lista de produtos (`/produtos/`): filtros de tamanho (maior medida), preço da peça crua, "também vendida pintada" e

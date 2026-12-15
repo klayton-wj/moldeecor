@@ -65,10 +65,11 @@ export function FeaturedShelf() {
 }
 
 const TABS = [
-  { slug: "religioes", label: "Religiões", on: "bg-lilas-100" },
-  { slug: "animais", label: "Animais", on: "bg-sol" },
-  { slug: "etnias", label: "Etnias", on: "bg-algodao" },
-  { slug: "animados", label: "Animados", on: "bg-elefante" },
+  { slug: "umbanda-candomble", label: "Umbanda e Candomblé", on: "bg-algodao" },
+  { slug: "catolicos", label: "Santos", on: "bg-elefante" },
+  { slug: "cachorros-gatos", label: "Cachorros e gatos", on: "bg-sol" },
+  { slug: "personagens", label: "Personagens", on: "bg-lilas-100" },
+  { slug: "budas-oriental", label: "Budas", on: "bg-sol-100" },
   { slug: "vasos-e-colunas", label: "Vasos e colunas", on: "bg-linho" },
 ];
 

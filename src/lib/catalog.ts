@@ -1,5 +1,6 @@
 // Leitura do catálogo público (RLS deixa anon ver só o que está ativo).
 import CATALOGO from "./catalogo-demo.json";
+import SECOES from "./secoes.json";
 import { getSupabase, isSupabaseConfigured } from "./supabase/client";
 
 export type Category = { id: string; name: string; slug: string; image_url: string | null; sort_order: number };
@@ -45,14 +46,11 @@ export const minPrice = (p: Product) => {
 
 // ---- Catálogo de reserva (mesmo de supabase/catalogo_moldeecor.sql) ----
 // Usado quando o Supabase não responde, para o site nunca abrir vazio. Peças e fotos vêm do site antigo (+30% no preço).
-export const DEMO_CATEGORIES: Category[] = [
-  { id: "c1", name: "Religiões", slug: "religioes", image_url: null, sort_order: 1 },
-  { id: "c2", name: "Animais", slug: "animais", image_url: null, sort_order: 2 },
-  { id: "c3", name: "Etnias", slug: "etnias", image_url: null, sort_order: 3 },
-  { id: "c4", name: "Animados", slug: "animados", image_url: null, sort_order: 4 },
-  { id: "c5", name: "Vasos e Colunas", slug: "vasos-e-colunas", image_url: null, sort_order: 5 },
-  { id: "c6", name: "Diversificado", slug: "diversificado", image_url: null, sort_order: 6 },
-];
+/** Seções da loja, geradas por scripts/montar-catalogo.py a partir de scripts/secoes.py. */
+export const DEMO_CATEGORIES: Category[] = (SECOES as [string, string, number][]).map(([slug, name, sort_order]) =>
+  ({ id: `c-${slug}`, name, slug, image_url: null, sort_order }));
+/** Endereços das seções do site antigo que ainda podem estar em links salvos. */
+export const CATEGORY_ALIASES: Record<string, string> = { religioes: "catolicos", diversificado: "decoracao", diversificados: "decoracao", animados: "personagens" };
 const v = (id: string, name: string, price: number, compare: number | null = null): Variant => ({ id, sku: id, name, attributes: {}, retail_price_cents: price, compare_at_price_cents: compare, active: true, sort_order: 0 });
 const catOf = new Map(DEMO_CATEGORIES.map((c) => [c.slug, c]));
 /** Linha compacta gerada por scripts/montar-catalogo.py:
@@ -60,7 +58,7 @@ const catOf = new Map(DEMO_CATEGORIES.map((c) => [c.slug, c]));
 type Row = [string, string, string, string, string, number, number, number];
 export const DEMO_PRODUCTS: Product[] = (CATALOGO as Row[]).map(([slug, name, dims, ref, cat, price, launch, painted], i) => {
   const sku = ref ? `MC-${ref}` : `MC-${slug}`;
-  const c = catOf.get(cat) ?? DEMO_CATEGORIES[5];
+  const c = catOf.get(cat) ?? catOf.get("decoracao")!;
   return {
     id: `p${i + 1}`, name, slug, reference: ref || null, dimensions: dims || null,
     description: `${name} em gesso cru, feita na nossa fábrica em São Paulo e pronta para pintar.${dims ? ` Medidas (altura x largura): ${dims}.` : ""}\n\nQuer a peça já pintada? Combine as cores pelo WhatsApp.`,
@@ -79,7 +77,7 @@ const B = (id: string, title: string, subtitle: string, cta_label: string, cta_h
 export const DEMO_BANNERS: Banner[] = [
   B("b1", "Do gesso cru à peça pintada", "Peças feitas na nossa fábrica em São Paulo. Compre cru para pintar e revender, ou pintado para decorar.", "Ver catálogo", "/produtos/", "nossa-senhora-de-nazare-28x17", "linho"),
   B("b2", "Atacado a partir de R$ 300", "Misture modelos e tamanhos no mesmo pedido. Preço de fábrica para lojas, artesãos e revendedores.", "Quero revender", "/revenda/", "pantera-correndo-p-10x36", "rosa"),
-  B("b3", "Imagens religiosas e esotéricas", "Santos, deusas, ciganas e orixás em vários tamanhos, prontos para pintar.", "Ver religiões", "/produtos/?categoria=religioes", "cigana-43x18", "azul"),
+  B("b3", "Umbanda, santos e esotéricos", "Orixás, exus, ciganas, santos e deusas em vários tamanhos, prontos para pintar.", "Ver umbanda e candomblé", "/produtos/?categoria=umbanda-candomble", "cigana-43x18", "azul"),
 ];
 
 export async function fetchCategories(): Promise<Category[]> {
