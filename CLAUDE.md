@@ -101,6 +101,9 @@ docs/ARQUITETURA.md    fluxos, modelo de dados e plano de sprints
   "Do gesso cru à peça pintada" (#cru-ou-pintado), abas por coleção, revenda, Instagram.
 - Catálogo: 868 peças importadas do site antigo, fotos em `public/produtos/<slug>.webp` (900 px). Preço = antigo + 30%
   (varejo e atacado), arredondado a R$ 0,10. Produto sem foto mostra o símbolo. Não use fotos geradas por IA como produto.
+- Lista de produtos (`/produtos/`): filtros de tamanho (maior medida), preço da peça crua, "também vendida pintada" e
+  ordem, na URL (`tam`, `preco`, `pintadas`, `ordem`). Regras em `lib/filters.ts` (com testes); tela em
+  `components/store/product-filters.tsx` (lateral no computador, gaveta no celular).
 - Não prometa o que o banco não diz: frete grátis só se `settings.free_shipping_min_cents` existir; parcelamento só
   depois do Mercado Pago configurado.
 ## Comandos

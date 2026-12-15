@@ -1,65 +1,86 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ProductCard } from "./product-card";
 import { fetchProducts, fetchWholesalePrices, type Product } from "@/lib/catalog";
+import { applyFilters, type Filters } from "@/lib/filters";
 import { getSupabase, isSupabaseConfigured } from "@/lib/supabase/client";
+import { cn } from "@/lib/utils";
 
 /** Quantas peças aparecem por vez na lista (o catálogo tem centenas). */
 const PAGE = 48;
 
-export function ProductGrid({ categorySlug, q, featured, limit, painted }: { categorySlug?: string; q?: string; featured?: boolean; limit?: number; painted?: boolean }) {
-  const [products, setProducts] = useState<Product[] | null>(null);
+type Props = {
+  categorySlug?: string; q?: string; featured?: boolean; limit?: number; painted?: boolean;
+  /** Filtros da lista (tamanho, preço, acabamento, ordem). */
+  filters?: Filters;
+  /** Avisa quantas peças sobraram depois dos filtros (para o contador da página). */
+  onTotal?: (total: number) => void;
+  onClearFilters?: () => void;
+};
+
+export function ProductGrid({ categorySlug, q, featured, limit, painted, filters, onTotal, onClearFilters }: Props) {
+  const [all, setAll] = useState<Product[] | null>(null);
   const [wholesale, setWholesale] = useState<Record<string, number>>({});
-  const [all, setAll] = useState<Product[]>([]);
   const [page, setPage] = useState(1);
 
   useEffect(() => {
     let alive = true;
-    setProducts(null);
-    fetchProducts({ categorySlug, q, featured, painted }).then(async (list) => {
+    setAll(null);
+    fetchProducts({ categorySlug, q, featured, painted }).then((list) => {
       if (!alive) return;
-      const shown = list.slice(0, limit ?? PAGE);
       setAll(list);
-      setPage(1);
       // Registra o termo buscado (sem dado pessoal) para o painel ver o que os clientes procuram
       if (q && q.trim().length >= 2 && isSupabaseConfigured) getSupabase().rpc("log_search", { p_term: q, p_results: list.length }).then(() => {}, () => {});
-      setProducts(shown);
-      setWholesale(await fetchWholesalePrices(shown.flatMap((p) => p.product_variants.map((v) => v.id))));
     });
     return () => { alive = false; };
-  }, [categorySlug, q, featured, limit, painted]);
+  }, [categorySlug, q, featured, painted]);
 
-  if (!products) {
+  const filtered = useMemo(() => (all && filters ? applyFilters(all, filters) : all), [all, filters]);
+  const filterKey = JSON.stringify(filters ?? null);
+  useEffect(() => { setPage(1); }, [filterKey, categorySlug, q, painted]);
+  useEffect(() => { if (filtered) onTotal?.(filtered.length); }, [filtered, onTotal]);
+
+  const shown = useMemo(() => filtered?.slice(0, limit ?? page * PAGE) ?? null, [filtered, limit, page]);
+  const shownIds = shown?.flatMap((p) => p.product_variants.map((v) => v.id)).join(",") ?? "";
+  useEffect(() => {
+    if (!shownIds) return;
+    let alive = true;
+    fetchWholesalePrices(shownIds.split(",")).then((w) => { if (alive) setWholesale((cur) => ({ ...cur, ...w })); });
+    return () => { alive = false; };
+  }, [shownIds]);
+
+  if (!shown || !filtered) {
     return (
       <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4" aria-busy>
         {Array.from({ length: 4 }).map((_, i) => <div key={i} className="aspect-square animate-pulse rounded-3xl bg-nuvem" />)}
       </div>
     );
   }
-  if (!products.length) {
-    return <p className="rounded-3xl bg-nuvem p-8 text-center text-tinta-soft">Nenhum produto encontrado. Tente outra busca ou fale com a gente no WhatsApp.</p>;
+  if (!shown.length) {
+    const byFilter = (all?.length ?? 0) > 0;
+    return (
+      <div className="flex flex-col items-center gap-4 rounded-3xl bg-nuvem p-8 text-center text-tinta-soft">
+        <p>{byFilter ? "Nenhuma peça com esses filtros." : "Nenhum produto encontrado. Tente outra busca ou fale com a gente no WhatsApp."}</p>
+        {byFilter && onClearFilters && (
+          <button onClick={onClearFilters} className="min-h-12 rounded-full bg-tinta px-6 font-extrabold text-white hover:bg-rosa">Limpar filtros</button>
+        )}
+      </div>
+    );
   }
-  const more = async () => {
-    const next = all.slice(0, (page + 1) * PAGE);
-    setPage(page + 1);
-    setProducts(next);
-    const extra = await fetchWholesalePrices(next.slice(page * PAGE).flatMap((p) => p.product_variants.map((v) => v.id)));
-    setWholesale((w) => ({ ...w, ...extra }));
-  };
   return (
     <>
-    <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
-      {products.map((p, i) => {
-        const ws = p.product_variants.map((v) => wholesale[v.id]).filter((x): x is number => x !== undefined);
-        return <ProductCard key={p.id} product={p} seed={i} wholesaleFrom={ws.length ? Math.min(...ws) : undefined} />;
-      })}
-    </div>
-    {!limit && all.length > products.length && (
-      <div className="mt-10 flex flex-col items-center gap-2">
-        <p className="text-sm text-tinta-soft">Mostrando {products.length} de {all.length} peças</p>
-        <button onClick={more} className="min-h-12 rounded-full bg-tinta px-7 font-extrabold text-white hover:bg-rosa">Mostrar mais peças</button>
+      <div className={cn("grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3", filters ? "xl:grid-cols-4" : "lg:grid-cols-4")}>
+        {shown.map((p, i) => {
+          const ws = p.product_variants.map((v) => wholesale[v.id]).filter((x): x is number => x !== undefined);
+          return <ProductCard key={p.id} product={p} seed={i} wholesaleFrom={ws.length ? Math.min(...ws) : undefined} />;
+        })}
       </div>
-    )}
+      {!limit && filtered.length > shown.length && (
+        <div className="mt-10 flex flex-col items-center gap-2">
+          <p className="text-sm text-tinta-soft">Mostrando {shown.length} de {filtered.length} peças</p>
+          <button onClick={() => setPage(page + 1)} className="min-h-12 rounded-full bg-tinta px-7 font-extrabold text-white hover:bg-rosa">Mostrar mais peças</button>
+        </div>
+      )}
     </>
   );
 }
