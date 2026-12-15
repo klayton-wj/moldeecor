@@ -107,12 +107,12 @@ export function ProductDetail({ slug, initial }: { slug: string; initial?: Produ
             <span className="font-display text-5xl font-bold">{brl(variant.retail_price_cents)}</span>
           </p>
           {wholesale[variant.id] !== undefined && (
-            <p className="mt-1 text-lg font-extrabold text-rosa">Seu preço de atacado: {brl(wholesale[variant.id])} (pedido mínimo de R$&nbsp;500)</p>
+            <p className="mt-1 text-lg font-extrabold text-rosa">Seu preço de atacado: {brl(wholesale[variant.id])} (pedido mínimo de R$&nbsp;300)</p>
           )}
 
           {product.product_variants.length > 1 && (
             <fieldset className="mt-8">
-              <legend className="mb-3 font-bold">Opção</legend>
+              <legend className="mb-3 font-bold">Acabamento</legend>
               <div className="flex flex-wrap gap-2">
                 {product.product_variants.map((v) => (
                   <button key={v.id} type="button" onClick={() => setVariantId(v.id)} aria-pressed={v.id === variantId}
@@ -121,6 +121,12 @@ export function ProductDetail({ slug, initial }: { slug: string; initial?: Produ
                   </button>
                 ))}
               </div>
+              {variant.attributes?.acabamento === "Pintada" && (
+                <p className="mt-4 rounded-2xl bg-sol-100 p-4 text-[0.95rem]">
+                  A foto mostra a peça <strong>crua</strong>. A pintada é feita à mão na fábrica, nas cores tradicionais da imagem;
+                  se quiser outras cores, combine pelo WhatsApp. Cada peça pintada é única e pode ter pequenas diferenças.
+                </p>
+              )}
             </fieldset>
           )}
 
@@ -172,7 +178,7 @@ export function ProductDetail({ slug, initial }: { slug: string; initial?: Produ
             <a href={whatsappLink(waText)} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center font-bold text-elefante-600 hover:underline">Prefere comprar pelo WhatsApp?</a>
           </div>
 
-          {product.production_days > 0 && (
+          {product.production_days > 0 && variant.attributes?.acabamento !== "Cru" && (
             <p className="mt-6 rounded-2xl bg-nuvem p-4 text-[0.95rem]">Peça feita sob encomenda: produção em até <strong>{product.production_days} dias úteis</strong> depois da confirmação do pagamento, mais o prazo de entrega.</p>
           )}
           {product.description && (

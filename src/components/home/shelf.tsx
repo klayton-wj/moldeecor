@@ -7,7 +7,7 @@ import { fetchProducts, fetchWholesalePrices, type Product } from "@/lib/catalog
 import { cn } from "@/lib/utils";
 import { SectionTitle } from "./wave";
 
-function useProducts(opts: { featured?: boolean; categorySlug?: string }) {
+function useProducts(opts: { featured?: boolean; categorySlug?: string; painted?: boolean }) {
   const [list, setList] = useState<Product[] | null>(null);
   const [ws, setWs] = useState<Record<string, number>>({});
   useEffect(() => {
@@ -89,6 +89,21 @@ export function CategoryShelf() {
       </div>
       <div role="tabpanel"><ProductRow list={list} ws={ws} /></div>
       <Link href={`/produtos/?categoria=${tab}`} className="font-extrabold text-rosa hover:underline">Ver todos de {TABS.find((t) => t.slug === tab)?.label.toLowerCase()}</Link>
+    </section>
+  );
+}
+
+/** Peças que a fábrica também vende pintadas à mão. */
+export function PaintedShelf() {
+  const { list, ws } = useProducts({ painted: true });
+  return (
+    <section className="mx-auto max-w-7xl px-5 pt-16" aria-labelledby="pintadas-h">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <SectionTitle kicker="pintadas à mão na fábrica"><span id="pintadas-h">Também vendemos pintadas</span></SectionTitle>
+        <Link href="/produtos/?pintadas=1" className="shrink-0 rounded-full border-2 border-tinta/15 px-5 py-2 font-extrabold hover:border-tinta">Ver todas</Link>
+      </div>
+      <ProductRow list={list} ws={ws} />
+      <p className="max-w-2xl text-sm text-tinta-soft">As fotos mostram a peça crua. Na página de cada peça, escolha o acabamento <strong>Pintada à mão</strong>: ela sai nas cores tradicionais da imagem, em até 7 dias úteis.</p>
     </section>
   );
 }

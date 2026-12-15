@@ -5,6 +5,7 @@
 --   Varejo  = preço "Varejo" antigo x 1,30  (sem varejo no site antigo: atacado x 1,25 x 1,30)
 --   Atacado = preço "Atacado" antigo x 1,30 (tabela wholesale_prices, só revendedor aprovado vê)
 -- Fotos em public/produtos/<slug>.webp (servidas pelo próprio site).
+-- Algumas peças têm também a opção "Pintada à mão" (SKU com -PINT, 7 dias úteis de produção).
 -- Rode DEPOIS das migrations e do seed.sql.
 -- =============================================================================
 
@@ -31,5 +32,5 @@ insert into public.categories (name, slug, sort_order) values
 on conflict (slug) do update set name = excluded.name, sort_order = excluded.sort_order, active = true;
 
 drop table if exists _cat;
-create temp table _cat (cat text, name text, slug text, dims text, ref text, sku text, retail int, wholesale int, launch boolean);
+create temp table _cat (cat text, name text, slug text, dims text, ref text, sku text, retail int, wholesale int, launch boolean, painted int, painted_wholesale int);
 insert into _cat values

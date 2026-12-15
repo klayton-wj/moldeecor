@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ProductImage } from "./product-image";
-import { minPrice, productHref, type Product } from "@/lib/catalog";
+import { hasPainted, minPrice, productHref, type Product } from "@/lib/catalog";
 import { brl, cn } from "@/lib/utils";
 
 const TINTS = ["bg-algodao-100", "bg-elefante-100", "bg-sol-100", "bg-menta-100"];
@@ -18,7 +18,7 @@ export function ProductCard({ product, seed = 0, wholesaleFrom }: { product: Pro
         <ProductImage src={product.images[0]} alt={product.name} seed={seed} className="transition-transform duration-500 group-hover:scale-105" />
         <div className="absolute left-2.5 top-2.5 flex flex-col items-start gap-1.5">
           {off >= 5 && <span className="rounded-full bg-rosa px-2.5 py-1 text-xs font-black text-white">{off}% OFF</span>}
-          {product.is_customizable && <span className="rounded-full bg-white px-2.5 py-1 text-xs font-extrabold text-rosa">Com nome bordado</span>}
+          {hasPainted(product) && <span className="rounded-full bg-sol px-2.5 py-1 text-xs font-extrabold text-tinta">Também pintada</span>}
         </div>
       </div>
       <div className="flex flex-1 flex-col px-1.5 pb-1 pt-3">

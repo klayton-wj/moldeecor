@@ -55,16 +55,21 @@ export const DEMO_CATEGORIES: Category[] = [
 ];
 const v = (id: string, name: string, price: number, compare: number | null = null): Variant => ({ id, sku: id, name, attributes: {}, retail_price_cents: price, compare_at_price_cents: compare, active: true, sort_order: 0 });
 const catOf = new Map(DEMO_CATEGORIES.map((c) => [c.slug, c]));
-/** Linha compacta gerada por scripts/montar-catalogo.py: [slug, nome, medidas, ref, categoria, preço em centavos, lançamento]. */
-type Row = [string, string, string, string, string, number, number];
-export const DEMO_PRODUCTS: Product[] = (CATALOGO as Row[]).map(([slug, name, dims, ref, cat, price, launch], i) => {
+/** Linha compacta gerada por scripts/montar-catalogo.py:
+ *  [slug, nome, medidas, ref, categoria, preço cru em centavos, lançamento, preço pintada (0 = só crua)]. */
+type Row = [string, string, string, string, string, number, number, number];
+export const DEMO_PRODUCTS: Product[] = (CATALOGO as Row[]).map(([slug, name, dims, ref, cat, price, launch, painted], i) => {
+  const sku = ref ? `MC-${ref}` : `MC-${slug}`;
   const c = catOf.get(cat) ?? DEMO_CATEGORIES[5];
   return {
     id: `p${i + 1}`, name, slug, reference: ref || null, dimensions: dims || null,
     description: `${name} em gesso cru, feita na nossa fábrica em São Paulo e pronta para pintar.${dims ? ` Medidas (altura x largura): ${dims}.` : ""}\n\nQuer a peça já pintada? Combine as cores pelo WhatsApp.`,
-    images: [`/produtos/${slug}.webp`], is_customizable: false, customization_schema: [], production_days: 0,
+    images: [`/produtos/${slug}.webp`], is_customizable: false, customization_schema: [], production_days: painted ? 7 : 0,
     sold_retail: true, featured: launch === 1, category_id: c.id, categories: { name: c.name, slug: c.slug },
-    product_variants: [v(ref ? `MC-${ref}` : `MC-${slug}`, "Crua, para pintar", price)],
+    product_variants: [
+      { ...v(sku, "Crua, para pintar", price), attributes: { acabamento: "Cru" } },
+      ...(painted ? [{ ...v(`${sku}-PINT`, "Pintada à mão", painted), attributes: { acabamento: "Pintada" }, sort_order: 1 }] : []),
+    ],
   };
 });
 /** Compara textos sem acento e sem maiúsculas (busca da loja). */
@@ -91,10 +96,14 @@ export async function fetchBanners(): Promise<Banner[]> {
   return data as Banner[];
 }
 
-export async function fetchProducts(opts: { featured?: boolean; categorySlug?: string; q?: string } = {}): Promise<Product[]> {
+/** A peça também é vendida pintada à mão? */
+export const hasPainted = (p: Product) => p.product_variants.some((v) => v.active && v.attributes?.acabamento === "Pintada");
+
+export async function fetchProducts(opts: { featured?: boolean; categorySlug?: string; q?: string; painted?: boolean } = {}): Promise<Product[]> {
   const filterDemo = (list: Product[]) =>
     list.filter((p) =>
       (!opts.featured || p.featured) &&
+      (!opts.painted || hasPainted(p)) &&
       (!opts.categorySlug || p.categories?.slug === opts.categorySlug) &&
       (!opts.q || fold(`${p.name} ${p.reference ?? ""}`).includes(fold(opts.q))));
   if (!isSupabaseConfigured) return filterDemo(DEMO_PRODUCTS);
@@ -105,6 +114,7 @@ export async function fetchProducts(opts: { featured?: boolean; categorySlug?: s
   if (error) return filterDemo(DEMO_PRODUCTS);
   let list = (data as unknown as Product[]) ?? [];
   if (opts.categorySlug) list = list.filter((p) => p.categories?.slug === opts.categorySlug);
+  if (opts.painted) list = list.filter(hasPainted);
   return list.map((p) => ({ ...p, product_variants: [...p.product_variants].sort((a, b) => a.sort_order - b.sort_order) }));
 }
 

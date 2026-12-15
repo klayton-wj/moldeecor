@@ -51,13 +51,34 @@ for p in ps:
 json.dump(out, open('data/catalogo.json', 'w'), ensure_ascii=False, indent=0)
 print(len(out), 'produtos;', sum(1 for o in out if not o['ref']), 'sem referência')
 
+# ---- Peças que também saem pintadas à mão (escolhidas em data/pintadas.json) ----
+# Preço por tamanho (maior medida), com base em lojas online de gesso pintado (dez/2026):
+# 20 cm ~ R$ 42-60, 25 cm ~ R$ 48-55, 30 cm ~ R$ 70-80, 40 cm ~ R$ 150-160.
+# Nunca menos que 4x o preço da peça crua. Atacado da pintada = 70% do varejo da pintada.
+PINTADAS = set(json.load(open('data/pintadas.json')))
+FAIXAS = [(18, 3490), (22, 4490), (27, 5490), (33, 7990), (39, 9990), (46, 14990), (999, 19990)]
+def preco_pintada(o):
+    if o['slug'] not in PINTADAS or not o['dims']:
+        return 0
+    size = max(float(x.replace(',', '.')) for x in o['dims'].replace(' cm', '').split(' x '))
+    preco = next(v for lim, v in FAIXAS if size <= lim)
+    minimo = o['retail_cents'] * 4
+    while preco < minimo:
+        preco += 1000
+    return preco
+for o in out:
+    o['painted_cents'] = preco_pintada(o)
+    o['painted_wholesale_cents'] = dez(o['painted_cents'] * 0.7) if o['painted_cents'] else 0
+json.dump(out, open('data/catalogo.json', 'w'), ensure_ascii=False, indent=0)
+print(sum(1 for o in out if o['painted_cents']), 'peças com opção pintada')
+
 # ---- Saídas para o site ----
 CAT = {'religioes': ('c1', 'Religiões'), 'animais': ('c2', 'Animais'), 'etnias': ('c3', 'Etnias'),
        'animados': ('c4', 'Animados'), 'vasos-e-colunas': ('c5', 'Vasos e Colunas'), 'diversificados': ('c6', 'Diversificado')}
 SLUG = {'diversificados': 'diversificado'}
 
 # 1) Catálogo de reserva do site (usado enquanto o banco não está ligado): lista compacta
-compact = [[o['slug'], o['name'], o['dims'] or '', o['ref'] or '', SLUG.get(o['category'], o['category']), o['retail_cents'], 1 if o['launch'] else 0] for o in out]
+compact = [[o['slug'], o['name'], o['dims'] or '', o['ref'] or '', SLUG.get(o['category'], o['category']), o['retail_cents'], 1 if o['launch'] else 0, o['painted_cents']] for o in out]
 json.dump(compact, open('src/lib/catalogo-demo.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 
 # 2) SQL para o Supabase (todas as peças, preço de varejo e de atacado)
@@ -65,7 +86,7 @@ def q(s): return "'" + str(s).replace("'", "''") + "'" if s is not None else 'nu
 rows = []
 for o in out:
     cat = SLUG.get(o['category'], o['category'])
-    rows.append(f"({q(cat)},{q(o['name'])},{q(o['slug'])},{q(o['dims'])},{q(o['ref'])},{q('MC-' + (o['ref'] or o['slug'][:20].upper()))},{o['retail_cents']},{o['wholesale_cents']},{'true' if o['launch'] else 'false'})")
+    rows.append(f"({q(cat)},{q(o['name'])},{q(o['slug'])},{q(o['dims'])},{q(o['ref'])},{q('MC-' + (o['ref'] or o['slug'][:20].upper()))},{o['retail_cents']},{o['wholesale_cents']},{'true' if o['launch'] else 'false'},{o['painted_cents']},{o['painted_wholesale_cents']})")
 sql = open('supabase/catalogo_moldeecor.head.sql').read() + ",\n".join(rows) + open('supabase/catalogo_moldeecor.tail.sql').read()
 open('supabase/catalogo_moldeecor.sql', 'w').write(sql)
 print('catalogo-demo.json e catalogo_moldeecor.sql gerados')

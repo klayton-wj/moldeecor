@@ -7,7 +7,7 @@ import { getSupabase, isSupabaseConfigured } from "@/lib/supabase/client";
 /** Quantas peças aparecem por vez na lista (o catálogo tem centenas). */
 const PAGE = 48;
 
-export function ProductGrid({ categorySlug, q, featured, limit }: { categorySlug?: string; q?: string; featured?: boolean; limit?: number }) {
+export function ProductGrid({ categorySlug, q, featured, limit, painted }: { categorySlug?: string; q?: string; featured?: boolean; limit?: number; painted?: boolean }) {
   const [products, setProducts] = useState<Product[] | null>(null);
   const [wholesale, setWholesale] = useState<Record<string, number>>({});
   const [all, setAll] = useState<Product[]>([]);
@@ -16,7 +16,7 @@ export function ProductGrid({ categorySlug, q, featured, limit }: { categorySlug
   useEffect(() => {
     let alive = true;
     setProducts(null);
-    fetchProducts({ categorySlug, q, featured }).then(async (list) => {
+    fetchProducts({ categorySlug, q, featured, painted }).then(async (list) => {
       if (!alive) return;
       const shown = list.slice(0, limit ?? PAGE);
       setAll(list);
@@ -27,7 +27,7 @@ export function ProductGrid({ categorySlug, q, featured, limit }: { categorySlug
       setWholesale(await fetchWholesalePrices(shown.flatMap((p) => p.product_variants.map((v) => v.id))));
     });
     return () => { alive = false; };
-  }, [categorySlug, q, featured, limit]);
+  }, [categorySlug, q, featured, limit, painted]);
 
   if (!products) {
     return (

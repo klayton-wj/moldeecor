@@ -3,12 +3,12 @@ import { Factory, MapPin, Paintbrush, Truck } from "lucide-react";
 import { StoreHeader } from "@/components/store/store-header";
 import { StoreFooter, WhatsAppFloat } from "@/components/store/store-footer";
 import { HeroCarousel } from "@/components/store/hero-carousel";
-import { CategoryShelf, FeaturedShelf } from "@/components/home/shelf";
+import { CategoryShelf, FeaturedShelf, PaintedShelf } from "@/components/home/shelf";
 import { SectionTitle, Wave } from "@/components/home/wave";
 import { BrandMark } from "@/components/layout/brand-mark";
 import { DEMO_CATEGORIES } from "@/lib/catalog";
 import { lookFor } from "@/lib/editorial";
-import { cn, whatsappLink } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 const INSTAGRAM = "https://instagram.com/central_do_gesso062";
 
@@ -32,9 +32,9 @@ const WAYS = [
   {
     id: "pintado",
     title: "Pintado, para decorar",
-    text: "Quer a peça pronta? A gente pinta aqui na fábrica, nas cores que você combinar com a gente pelo WhatsApp.",
-    points: ["Pintura feita à mão na fábrica", "Cores combinadas antes de pintar", "Prazo informado no atendimento"],
-    cta: { label: "Pedir peça pintada", href: whatsappLink("Oi! Quero uma peça de gesso pintada. Pode me ajudar?"), external: true },
+    text: "Quer a peça pronta? Várias imagens já têm a opção pintada à mão no site. Para outras peças ou cores, combine pelo WhatsApp.",
+    points: ["Pintura feita à mão na fábrica", "Cores tradicionais de cada imagem", "Pronta em até 7 dias úteis"],
+    cta: { label: "Ver peças pintadas", href: "/produtos/?pintadas=1" },
     tone: "bg-tinta text-white",
   },
 ] as const;
@@ -98,6 +98,8 @@ export default function Home() {
 
         <FeaturedShelf />
 
+        <PaintedShelf />
+
         {/* Cru ou pintado */}
         <section id="cru-ou-pintado" className="mt-16 scroll-mt-40 bg-nuvem" aria-labelledby="cru-h">
           <Wave />
@@ -118,11 +120,8 @@ export default function Home() {
                       </li>
                     ))}
                   </ul>
-                  {"external" in w.cta ? (
-                    <a href={w.cta.href} target="_blank" rel="noreferrer" className="mt-8 inline-flex min-h-13 w-fit items-center rounded-full bg-sol px-7 text-lg font-extrabold text-tinta hover:bg-white">{w.cta.label}</a>
-                  ) : (
-                    <Link href={w.cta.href} className="mt-8 inline-flex min-h-13 w-fit items-center rounded-full bg-tinta px-7 text-lg font-extrabold text-white hover:bg-rosa">{w.cta.label}</Link>
-                  )}
+                  <Link href={w.cta.href} className={cn("mt-8 inline-flex min-h-13 w-fit items-center rounded-full px-7 text-lg font-extrabold",
+                    w.id === "pintado" ? "bg-sol text-tinta hover:bg-white" : "bg-tinta text-white hover:bg-rosa")}>{w.cta.label}</Link>
                 </li>
               ))}
             </ul>
