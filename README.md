@@ -71,7 +71,16 @@ Supabase → **Authentication → URL Configuration**: Site URL e Redirect URL `
 > Plano gratuito: o Google pode usar o conteúdo enviado para melhorar os produtos dele. Por isso a IA recebe só
 > fotos e dados de produto, nunca dados de clientes. Há limite de uso por minuto/dia; se estourar, espere e tente de novo.
 
-## 4. Frete no carrinho e etiquetas (Melhor Envio)
+## 4. Frete pelos Correios (carrinho, página da peça e etiquetas)
+
+Todas as postagens são feitas nos **Correios**. A cotação usa a conta do **Melhor Envio**, que vende as etiquetas
+dos Correios (PAC, SEDEX e Mini Envios) com desconto e sem contrato; a função `frete` só mostra serviços dos Correios.
+A postagem continua sendo na agência dos Correios, com a etiqueta impressa pelo painel.
+
+- Caixa e peso de cada peça vêm de `scripts/embalagem.py` e são **estimados**. Pese e meça as mais vendidas e corrija
+  no painel (Produtos > variação). Peças acima do limite dos Correios (100 cm de lado, 200 cm somados, 30 kg) não
+  terão cotação: o site oferece retirada ou WhatsApp.
+- Publicar/atualizar a função: `supabase functions deploy frete` (ou cole `supabase/functions/frete/index.ts` no painel).
 
 1. Crie conta em **melhorenvio.com.br** (para testes existe **sandbox.melhorenvio.com.br**).
 2. Em **Integrações → Permissões de acesso → Gerar novo token**, marque as permissões de cotação, carrinho,

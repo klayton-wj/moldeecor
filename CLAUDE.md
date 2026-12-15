@@ -113,6 +113,9 @@ docs/ARQUITETURA.md    fluxos, modelo de dados e plano de sprints
 - Lista de produtos (`/produtos/`): filtros de tamanho (maior medida), preço da peça crua, "também vendida pintada" e
   ordem, na URL (`tam`, `preco`, `pintadas`, `ordem`). Regras em `lib/filters.ts` (com testes); tela em
   `components/store/product-filters.tsx` (lateral no computador, gaveta no celular).
+- Frete: só **Correios** (função `frete` filtra a transportadora; cotação via Melhor Envio). Página da peça tem
+  "Calcular frete pelos Correios" (`components/store/shipping-estimate.tsx`, `simulate: true`, não grava cotação);
+  o carrinho grava a cotação em `shipping_quotes`. Caixa/peso estimados em `scripts/embalagem.py` (vão no SQL).
 - Não prometa o que o banco não diz: frete grátis só se `settings.free_shipping_min_cents` existir; parcelamento só
   depois do Mercado Pago configurado.
 ## Comandos

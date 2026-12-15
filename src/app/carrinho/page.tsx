@@ -79,7 +79,7 @@ export default function CarrinhoPage() {
     if (!address || !items.length) return;
     setShipBusy(true);
     callFunction<{ quote_id: string; options: ShipOption[] }>("frete", { cep: address.cep, items: items.map((i) => ({ variant_id: i.variant_id, quantity: i.quantity })) })
-      .then((r) => { setShip(r); setShipCode(r.options[0]?.code ?? null); if (!r.options.length) setShipErr("Nenhuma transportadora atende esse CEP. Escolha retirar na fábrica ou fale com a gente."); })
+      .then((r) => { setShip(r); setShipCode(r.options[0]?.code ?? null); if (!r.options.length) setShipErr("Os Correios não atendem esse pedido para esse CEP (alguma peça pode passar do limite de tamanho). Escolha retirar na fábrica ou fale com a gente."); })
       .catch((e: unknown) => setShipErr(/Configuração pendente|MELHOR_ENVIO/i.test(String((e as Error)?.message))
         ? "O cálculo automático do frete ainda não está ligado. Escolha retirar na fábrica ou combine a entrega pelo WhatsApp."
         : "Não conseguimos calcular o frete agora. Tente de novo em instantes ou finalize pelo WhatsApp."))

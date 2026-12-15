@@ -5,6 +5,8 @@
 --   Varejo  = preço "Varejo" antigo x 1,30  (sem varejo no site antigo: atacado x 1,25 x 1,30)
 --   Atacado = preço "Atacado" antigo x 1,30 (tabela wholesale_prices, só revendedor aprovado vê)
 -- Fotos em public/produtos/<slug>.webp (servidas pelo próprio site).
+-- Caixa e peso para o frete (Correios) são ESTIMADOS por scripts/embalagem.py: pese e meça as mais vendidas
+-- e corrija no painel. Peças acima do limite dos Correios (100 cm, 200 cm somados, 30 kg) não terão cotação.
 -- Algumas peças têm também a opção "Pintada à mão" (SKU com -PINT, 7 dias úteis de produção).
 -- Rode DEPOIS das migrations e do seed.sql.
 -- =============================================================================
@@ -22,5 +24,6 @@ update public.settings set
 -- {{CATEGORIAS}}
 
 drop table if exists _cat;
-create temp table _cat (cat text, name text, slug text, dims text, ref text, sku text, retail int, wholesale int, launch boolean, painted int, painted_wholesale int, description text, seo_description text);
+create temp table _cat (cat text, name text, slug text, dims text, ref text, sku text, retail int, wholesale int, launch boolean, painted int, painted_wholesale int, description text, seo_description text,
+  box_length int, box_width int, box_height int, weight_g int);
 insert into _cat values

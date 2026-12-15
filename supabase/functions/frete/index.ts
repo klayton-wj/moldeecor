@@ -1,7 +1,10 @@
-// Cotação de frete (Melhor Envio). Público: o carrinho chama sem login.
+// Cotação de frete pelos CORREIOS (PAC, SEDEX e Mini Envios), via Melhor Envio. Público: carrinho e página da peça chamam sem login.
+// Só aparecem serviços dos Correios: todas as postagens da Molde & Cor são feitas no Correio.
+// Medidas e peso de cada peça já com embalagem (product_variants.length_cm/width_cm/height_cm/weight_grams).
 // Segredos: MELHOR_ENVIO_TOKEN, MELHOR_ENVIO_CEP_ORIGEM (CEP da fábrica),
 // MELHOR_ENVIO_EMAIL (contato no User-Agent), MELHOR_ENVIO_SANDBOX=true para testes.
 // Grava a cotação em shipping_quotes: o pedido usa o preço gravado, nunca o do navegador.
+// simulate=true (página da peça): só mostra preço e prazo, não grava cotação.
 
 // ---------- utilitários (iguais nas 3 funções; arquivo único para colar no painel do Supabase) ----------
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
@@ -44,6 +47,8 @@ export async function currentUser(req: Request): Promise<{ id: string; role: str
 }
 
 export async function requireRole(req: Request, roles: string[]) {
+  if (simulate) return json({ quote_id: null, free_shipping: free, options });
+
   const user = await currentUser(req);
   if (!user) throw new HttpError(401, "Entre na sua conta.");
   if (!roles.includes(user.role)) throw new HttpError(403, "Seu usuário não tem acesso a esta função.");
@@ -67,16 +72,18 @@ export function handle(fn: (req: Request) => Promise<Response>) {
 type Item = { variant_id: string; quantity: number };
 
 Deno.serve(handle(async (req) => {
-  const { cep, items } = (await req.json()) as { cep: string; items: Item[] };
+  const { cep, items, simulate } = (await req.json()) as { cep: string; items: Item[]; simulate?: boolean };
   const to = String(cep ?? "").replace(/\D/g, "");
   if (to.length !== 8) throw new HttpError(400, "CEP inválido.");
   if (!Array.isArray(items) || !items.length) throw new HttpError(400, "Carrinho vazio.");
+  if (items.length > 100 || items.some((i) => !Number.isInteger(i.quantity) || i.quantity < 1 || i.quantity > 500)) throw new HttpError(400, "Quantidade inválida.");
 
   const db = adminClient();
   const { data: variants, error } = await db.from("product_variants")
     .select("id, retail_price_cents, weight_grams, length_cm, width_cm, height_cm")
     .in("id", items.map((i) => i.variant_id));
   if (error) throw error;
+  if ((variants ?? []).length !== new Set(items.map((i) => i.variant_id)).size) throw new HttpError(400, "Produto não encontrado.");
   const { data: settings } = await db.from("settings").select("free_shipping_min_cents").single();
 
   const subtotal = items.reduce((s, i) => s + (variants?.find((v) => v.id === i.variant_id)?.retail_price_cents ?? 0) * i.quantity, 0);
@@ -100,9 +107,12 @@ Deno.serve(handle(async (req) => {
       Accept: "application/json",
       "Content-Type": "application/json",
       Authorization: `Bearer ${env("MELHOR_ENVIO_TOKEN")}`,
-      "User-Agent": `Art Bebe (${env("MELHOR_ENVIO_EMAIL", false) || "contato@artbebe.com.br"})`,
+      "User-Agent": `Molde e Cor (${env("MELHOR_ENVIO_EMAIL", false) || "centralgesso062@gmail.com"})`,
     },
-    body: JSON.stringify({ from: { postal_code: env("MELHOR_ENVIO_CEP_ORIGEM") }, to: { postal_code: to }, products }),
+    body: JSON.stringify({
+      from: { postal_code: env("MELHOR_ENVIO_CEP_ORIGEM") }, to: { postal_code: to }, products,
+      options: { receipt: false, own_hand: false },
+    }),
   });
   const data = await res.json();
   if (!res.ok) throw new HttpError(502, `Não foi possível calcular o frete agora (${data?.message ?? res.status}).`);
@@ -111,6 +121,7 @@ Deno.serve(handle(async (req) => {
   const free = settings?.free_shipping_min_cents != null && subtotal >= settings.free_shipping_min_cents;
   let options = (data as Service[])
     .filter((s) => !s.error && (s.custom_price || s.price))
+    .filter((s) => /correios/i.test(s.company?.name ?? "")) // só Correios
     .map((s) => {
       const cost = Math.round(Number(s.custom_price ?? s.price) * 100);
       return {
@@ -126,6 +137,8 @@ Deno.serve(handle(async (req) => {
     .sort((a, b) => a.price_cents - b.price_cents);
 
   if (free && options.length) options = options.map((o, idx) => (idx === 0 ? { ...o, name: `${o.name} — Frete grátis`, price_cents: 0 } : o));
+
+  if (simulate) return json({ quote_id: null, free_shipping: free, options });
 
   const user = await currentUser(req);
   const { data: quote, error: qErr } = await db.from("shipping_quotes")

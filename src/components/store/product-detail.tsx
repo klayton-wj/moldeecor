@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Check, ChevronLeft, ChevronRight, Minus, Plus, ShoppingBag } from "lucide-react";
 import { ProductImage } from "@/components/store/product-image";
+import { ShippingEstimate } from "@/components/store/shipping-estimate";
 import { ProductGrid } from "@/components/store/featured-products";
 import { CheckField, SelectField, TextField } from "@/components/ui/field";
 import { fetchProduct, fetchWholesalePrices, type Product } from "@/lib/catalog";
@@ -177,6 +178,8 @@ export function ProductDetail({ slug, initial }: { slug: string; initial?: Produ
           <div className="mt-2 flex flex-wrap gap-x-5">
             <a href={whatsappLink(waText)} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center font-bold text-elefante-600 hover:underline">Prefere comprar pelo WhatsApp?</a>
           </div>
+
+          <ShippingEstimate variantId={variant.id} quantity={qty} productName={`${product.name} (${variant.name})`} />
 
           {product.production_days > 0 && variant.attributes?.acabamento !== "Cru" && (
             <p className="mt-6 rounded-2xl bg-nuvem p-4 text-[0.95rem]">Peça feita sob encomenda: produção em até <strong>{product.production_days} dias úteis</strong> depois da confirmação do pagamento, mais o prazo de entrega.</p>

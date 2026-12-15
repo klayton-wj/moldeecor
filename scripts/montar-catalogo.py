@@ -4,6 +4,7 @@ import json, re, html, unicodedata, collections, sys, os
 sys.path.insert(0, os.path.dirname(__file__))
 from secoes import SECOES, secao
 from descricoes import descrever, seo, FIXOS
+from embalagem import estimar
 
 AUMENTO = 1.30
 ps = json.load(open('data/catalogo-antigo.json'))['products']
@@ -92,7 +93,7 @@ def q(s): return "'" + str(s).replace("'", "''") + "'" if s is not None else 'nu
 rows = []
 for o in out:
     cat = o['category']
-    rows.append(f"({q(cat)},{q(o['name'])},{q(o['slug'])},{q(o['dims'])},{q(o['ref'])},{q('MC-' + (o['ref'] or o['slug'][:20].upper()))},{o['retail_cents']},{o['wholesale_cents']},{'true' if o['launch'] else 'false'},{o['painted_cents']},{o['painted_wholesale_cents']},{q(o['description'])},{q(o['seo_description'])})")
+    rows.append(f"({q(cat)},{q(o['name'])},{q(o['slug'])},{q(o['dims'])},{q(o['ref'])},{q('MC-' + (o['ref'] or o['slug'][:20].upper()))},{o['retail_cents']},{o['wholesale_cents']},{'true' if o['launch'] else 'false'},{o['painted_cents']},{o['painted_wholesale_cents']},{q(o['description'])},{q(o['seo_description'])},{','.join(str(x) for x in estimar(o['name'], o['dims']))})")
 slugs = ", ".join(q(x[0]) for x in SECOES)
 cats_sql = (f"-- Seções da loja (scripts/secoes.py). As antigas saem da vitrine.\n"
             f"update public.categories set active = false where slug not in ({slugs});\n\n"

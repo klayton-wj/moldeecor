@@ -11,17 +11,19 @@ on conflict (slug) do update set category_id = excluded.category_id, name = excl
   featured = excluded.featured, reference = excluded.reference, dimensions = excluded.dimensions,
   description = excluded.description, seo_title = excluded.seo_title, seo_description = excluded.seo_description, active = true;
 
-insert into public.product_variants (product_id, sku, name, attributes, retail_price_cents, weight_grams)
-select p.id, t.sku, 'Crua, para pintar', '{"acabamento":"Cru"}', t.retail, 500
+insert into public.product_variants (product_id, sku, name, attributes, retail_price_cents, weight_grams, length_cm, width_cm, height_cm)
+select p.id, t.sku, 'Crua, para pintar', '{"acabamento":"Cru"}', t.retail, t.weight_g, t.box_length, t.box_width, t.box_height
 from _cat t join public.products p on p.slug = t.slug
-on conflict (sku) do update set retail_price_cents = excluded.retail_price_cents;
+on conflict (sku) do update set retail_price_cents = excluded.retail_price_cents, weight_grams = excluded.weight_grams,
+  length_cm = excluded.length_cm, width_cm = excluded.width_cm, height_cm = excluded.height_cm;
 
 -- Opção pintada à mão (só nas peças escolhidas)
-insert into public.product_variants (product_id, sku, name, attributes, retail_price_cents, weight_grams, sort_order)
-select p.id, t.sku || '-PINT', 'Pintada à mão', '{"acabamento":"Pintada"}', t.painted, 500, 1
+insert into public.product_variants (product_id, sku, name, attributes, retail_price_cents, weight_grams, length_cm, width_cm, height_cm, sort_order)
+select p.id, t.sku || '-PINT', 'Pintada à mão', '{"acabamento":"Pintada"}', t.painted, t.weight_g, t.box_length, t.box_width, t.box_height, 1
 from _cat t join public.products p on p.slug = t.slug
 where t.painted > 0
-on conflict (sku) do update set retail_price_cents = excluded.retail_price_cents;
+on conflict (sku) do update set retail_price_cents = excluded.retail_price_cents, weight_grams = excluded.weight_grams,
+  length_cm = excluded.length_cm, width_cm = excluded.width_cm, height_cm = excluded.height_cm;
 update public.products p set production_days = 7
 from _cat t where p.slug = t.slug and t.painted > 0;
 
