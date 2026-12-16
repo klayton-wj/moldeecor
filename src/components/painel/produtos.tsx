@@ -32,7 +32,7 @@ type AiProduct = {
 };
 
 const DEFAULT_SCHEMA: CustomField[] = [
-  { key: "nome", label: "Nome do bebê", type: "text", required: true, max_length: 14 },
+  { key: "nome", label: "Nome ou texto na peça", type: "text", required: true, max_length: 14 },
   { key: "cor_linha", label: "Cor da linha", type: "select", required: true, options: ["Rosa", "Azul", "Bege", "Verde água", "Cinza"] },
 ];
 const emptyVariant = (): VariantForm => ({ sku: "", name: "", retail: "", compare: "", wholesale: "", weight: "500", active: true });

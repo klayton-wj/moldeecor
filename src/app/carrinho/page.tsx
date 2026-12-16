@@ -106,7 +106,7 @@ export default function CarrinhoPage() {
     if (!session) return router.push("/entrar/?voltar=/carrinho/");
     if (!addressId) return setError("Escolha onde quer receber o pedido.");
     if (addressId !== "RETIRADA" && !shipOpt) return setError("Escolha uma opção de frete.");
-    if (hasEmb && !confirmEmb) return setError("Confira a grafia dos nomes bordados e marque a confirmação.");
+    if (hasEmb && !confirmEmb) return setError("Confira os textos da personalização e marque a confirmação.");
     setBusy(true);
     const db = getSupabase();
     const { data, error } = await db.rpc("place_order", {
@@ -170,7 +170,7 @@ export default function CarrinhoPage() {
                       <div className="flex min-w-0 flex-1 flex-col gap-1">
                         <p className="font-bold leading-snug">{i.product_name}</p>
                         <p className="text-sm text-tinta-soft">{i.variant_name}</p>
-                        {i.customization?.nome && <p className="text-sm">Bordado: <strong className="text-rosa">{i.customization.nome}</strong>{i.customization.cor_linha && ` em ${i.customization.cor_linha}`}</p>}
+                        {i.customization?.nome && <p className="text-sm">Personalização: <strong className="text-rosa">{i.customization.nome}</strong>{i.customization.cor_linha && ` em ${i.customization.cor_linha}`}</p>}
                         {line && !line.available && <p className="text-sm font-bold text-erro">Indisponível nessa quantidade</p>}
                         <div className="mt-1 flex flex-wrap items-center gap-3">
                           <div className="flex h-11 items-center rounded-full border-2 border-tinta/15">
@@ -188,7 +188,7 @@ export default function CarrinhoPage() {
               </ul>
               {hasEmb && (
                 <div className="mt-4 rounded-3xl bg-white p-4">
-                  <CheckField label="Conferi a grafia dos nomes bordados. Depois de bordado, o nome não pode ser trocado." checked={confirmEmb} onChange={(e) => setConfirmEmb(e.target.checked)} />
+                  <CheckField label="Conferi os textos da personalização. Depois de feita, não dá para trocar." checked={confirmEmb} onChange={(e) => setConfirmEmb(e.target.checked)} />
                 </div>
               )}
             </div>

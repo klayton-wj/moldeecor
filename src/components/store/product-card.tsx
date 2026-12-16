@@ -6,7 +6,7 @@ import { productAlt } from "@/lib/seo";
 
 const TINTS = ["bg-algodao-100", "bg-elefante-100", "bg-sol-100", "bg-menta-100"];
 
-/** Cartão de prateleira: foto, selos (desconto, bordado), preço riscado, preço e botão. */
+/** Cartão de prateleira: foto, selos (desconto, também pintada), preço riscado, preço e botão. */
 export function ProductCard({ product, seed = 0, wholesaleFrom }: { product: Product; seed?: number; wholesaleFrom?: number }) {
   const price = minPrice(product);
   const many = product.product_variants.filter((v) => v.active).length > 1;

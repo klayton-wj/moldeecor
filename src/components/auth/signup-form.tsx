@@ -268,7 +268,7 @@ export function SignupForm() {
         <TypeTile
           icon={<Building2 className="size-6" aria-hidden />}
           title="Revender na minha loja"
-          text="Cadastro com CNPJ. Preço de fábrica a partir de R$ 500 no primeiro pedido."
+          text="Cadastro com CNPJ. Preço de fábrica a partir de R$ 300 no primeiro pedido."
           tone="rosa"
           onClick={() => { setType("ATACADO"); setStep(0); }}
         />
@@ -294,7 +294,7 @@ export function SignupForm() {
           <TextField label="Nome completo" autoComplete="name" value={data.full_name} onChange={(e) => set("full_name", e.target.value)} error={err("full_name")} className="sm:col-span-2" />
           <TextField label="CPF" inputMode="numeric" autoComplete="off" placeholder="000.000.000-00" value={data.cpf} onChange={(e) => set("cpf", maskCpf(e.target.value))} error={err("cpf")} />
           <TextField label="Data de nascimento" type="date" autoComplete="bday" value={data.birth_date} onChange={(e) => set("birth_date", e.target.value)} error={err("birth_date")} />
-          <TextField label="Celular (WhatsApp)" type="tel" inputMode="tel" autoComplete="tel-national" placeholder="(11) 90000-0000" value={data.phone} onChange={(e) => set("phone", maskPhone(e.target.value))} error={err("phone")} className="sm:col-span-2" hint="Usamos para avisar sobre o pedido e confirmar o bordado." />
+          <TextField label="Celular (WhatsApp)" type="tel" inputMode="tel" autoComplete="tel-national" placeholder="(11) 90000-0000" value={data.phone} onChange={(e) => set("phone", maskPhone(e.target.value))} error={err("phone")} className="sm:col-span-2" hint="Usamos para avisar sobre o pedido e combinar a entrega." />
         </Fields>
       )}
 
@@ -361,10 +361,6 @@ export function SignupForm() {
           <TextField label="E-mail" type="email" inputMode="email" autoComplete="email" value={data.email} onChange={(e) => set("email", e.target.value)} error={err("email")} className="sm:col-span-2" hint="Você vai receber um código de 6 números para confirmar." />
           <PasswordField label="Crie uma senha" autoComplete="new-password" showStrength value={data.password} onChange={(e) => set("password", e.target.value)} error={err("password")} />
           <PasswordField label="Repita a senha" autoComplete="new-password" value={data.password_confirm} onChange={(e) => set("password_confirm", e.target.value)} error={err("password_confirm")} />
-          {type === "VAREJO" && (
-            <TextField label="Previsão de nascimento do bebê" optional type="date" value={data.baby_due_date} onChange={(e) => set("baby_due_date", e.target.value)} className="sm:col-span-2"
-              hint="Ou a data em que ele nasceu. Ajuda a sugerir tamanhos e lembrar datas especiais." />
-          )}
           <div className="flex flex-col gap-3 rounded-2xl bg-white p-5 sm:col-span-2">
             <CheckField label="Quero receber avisos do pedido pelo WhatsApp" checked={data.accepts_whatsapp} onChange={(e) => set("accepts_whatsapp", e.target.checked)} />
             <CheckField label="Quero receber novidades e promoções por e-mail" checked={data.accepts_marketing} onChange={(e) => set("accepts_marketing", e.target.checked)} />

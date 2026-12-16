@@ -251,7 +251,7 @@ function Central() {
           <div className="flex flex-wrap items-center gap-2">
             <label className="relative min-w-0 flex-1 basis-64">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-tinta-soft" aria-hidden />
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Pedido, cliente, telefone, produto, nome bordado ou rastreio" aria-label="Buscar pedidos"
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Pedido, cliente, telefone, produto, personalização ou rastreio" aria-label="Buscar pedidos"
                 className="h-11 w-full rounded-lg border border-linha bg-white pl-9 pr-3 focus:border-elefante-600 focus:outline-none" />
             </label>
             <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Ordenar por"
@@ -276,7 +276,7 @@ function Central() {
               <div className="flex flex-col justify-end gap-1 sm:col-span-2 lg:col-span-1">
                 <CheckField label="Só atrasados" checked={onlyLate} onChange={(e) => setOnlyLate(e.target.checked)} />
                 <CheckField label="Só prioridade alta ou urgente" checked={onlyUrgent} onChange={(e) => setOnlyUrgent(e.target.checked)} />
-                <CheckField label="Só com bordado de nome" checked={onlyEmb} onChange={(e) => setOnlyEmb(e.target.checked)} />
+                <CheckField label="Só com personalização" checked={onlyEmb} onChange={(e) => setOnlyEmb(e.target.checked)} />
               </div>
               <div className="flex flex-wrap items-end gap-2 sm:col-span-2 lg:col-span-4">
                 <Button variant="ghost" onClick={clear}>Limpar filtros</Button>
@@ -370,7 +370,7 @@ function PickingList({ orders }: { orders: Order[] }) {
       <h1 className="text-2xl">Lista de separação</h1>
       <p className="text-sm">{new Date().toLocaleString("pt-BR")} · {orders.length} pedido(s): {orders.map((o) => `#${o.number}`).join(", ")}</p>
       <table className="mt-4 w-full border-collapse text-sm">
-        <thead><tr className="border-b-2 border-black text-left"><th className="w-8 py-2">✓</th><th className="py-2">Produto</th><th className="py-2 text-right">Qtd.</th><th className="py-2 pl-4">Pedidos / bordados</th></tr></thead>
+        <thead><tr className="border-b-2 border-black text-left"><th className="w-8 py-2">✓</th><th className="py-2">Produto</th><th className="py-2 text-right">Qtd.</th><th className="py-2 pl-4">Pedidos / personalização</th></tr></thead>
         <tbody>{[...lines.values()].sort((a, b) => a.name.localeCompare(b.name)).map((l) => (
           <tr key={l.name} className="border-b border-gray-300 align-top"><td className="py-2"><span className="inline-block size-4 border border-black" /></td><td className="py-2 font-bold">{l.name}</td>
             <td className="py-2 text-right text-lg font-black">{l.qty}</td><td className="py-2 pl-4">{l.orders.join(", ")}{l.names.length > 0 && <span className="block font-bold">Bordar: {l.names.join(", ")}</span>}</td></tr>))}</tbody>
@@ -379,7 +379,7 @@ function PickingList({ orders }: { orders: Order[] }) {
   );
 }
 
-/** Uma folha por pedido: cliente, endereço, itens, bordados, observações (para colocar dentro da caixa). */
+/** Uma folha por pedido: cliente, endereço, itens, personalização, observações (para colocar dentro da caixa). */
 function PrintOrders({ orders }: { orders: Order[] }) {
   return (
     <div className="hidden text-black print:block">
@@ -401,7 +401,7 @@ function PrintOrders({ orders }: { orders: Order[] }) {
               <thead><tr className="border-b-2 border-black text-left"><th className="w-8 py-2">✓</th><th className="py-2">Item</th><th className="py-2 text-right">Qtd.</th></tr></thead>
               <tbody>{o.order_items.map((i) => (
                 <tr key={i.id} className="border-b border-gray-300"><td className="py-2"><span className="inline-block size-4 border border-black" /></td>
-                  <td className="py-2">{i.product_name}{i.variant_name ? ` — ${i.variant_name}` : ""}{i.customization && Object.keys(i.customization).length > 0 && <span className="block font-bold">Bordado: {Object.entries(i.customization).filter(([, v]) => v).map(([k, v]) => `${k.replace("_", " ")}: ${v}`).join(" · ")}</span>}</td>
+                  <td className="py-2">{i.product_name}{i.variant_name ? ` — ${i.variant_name}` : ""}{i.customization && Object.keys(i.customization).length > 0 && <span className="block font-bold">Personalização: {Object.entries(i.customization).filter(([, v]) => v).map(([k, v]) => `${k.replace("_", " ")}: ${v}`).join(" · ")}</span>}</td>
                   <td className="py-2 text-right text-lg font-black">{i.quantity}</td></tr>))}</tbody>
             </table>
             {o.notes && <p className="mt-4 rounded border border-black p-3 text-sm"><strong>Observação do cliente:</strong> {o.notes}</p>}
@@ -624,7 +624,7 @@ function OrderDrawer({ order: o, onClose, onChanged, canCancel, canInvoice, isAd
               <li key={i.id} className="flex justify-between gap-4 py-2">
                 <span>{i.quantity}x {i.product_name}{i.variant_name ? ` — ${i.variant_name}` : ""}
                   {i.customization && Object.keys(i.customization).length > 0 && (
-                    <span className="mt-1 block rounded-xl bg-algodao-100 px-3 py-2 text-sm">Bordado: <strong className="text-lg text-rosa">{i.customization.nome}</strong>{i.customization.cor_linha && <> · linha {i.customization.cor_linha}</>}{i.customization.observacao && <> · {i.customization.observacao}</>}</span>
+                    <span className="mt-1 block rounded-xl bg-algodao-100 px-3 py-2 text-sm">Personalização: <strong className="text-lg text-rosa">{i.customization.nome}</strong>{i.customization.cor_linha && <> · linha {i.customization.cor_linha}</>}{i.customization.observacao && <> · {i.customization.observacao}</>}</span>
                   )}
                 </span>
                 <span className="shrink-0 font-bold">{brl(i.unit_price_cents * i.quantity)}</span>
@@ -804,7 +804,7 @@ function ManualOrder({ onClose, onCreated }: { onClose: () => void; onCreated: (
                 <button onClick={() => setLines(lines.filter((_, j) => j !== i))} className="mb-3 text-sm font-bold text-erro">Remover</button>
                 {l.variant.products.is_customizable && (
                   <div className="grid gap-2 sm:col-span-3 sm:grid-cols-2">
-                    <TextField label="Nome bordado" value={l.nome} onChange={(e) => setLines(lines.map((x, j) => (j === i ? { ...x, nome: e.target.value } : x)))} />
+                    <TextField label="Personalização" value={l.nome} onChange={(e) => setLines(lines.map((x, j) => (j === i ? { ...x, nome: e.target.value } : x)))} />
                     <TextField label="Cor da linha" value={l.cor} onChange={(e) => setLines(lines.map((x, j) => (j === i ? { ...x, cor: e.target.value } : x)))} />
                   </div>
                 )}

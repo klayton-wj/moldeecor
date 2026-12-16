@@ -12,7 +12,7 @@ export default function CadastroPage() {
         <ul className="mt-6 flex flex-col gap-3 text-lg text-tinta/85">
           <li>Peças conferidas uma a uma antes de embalar.</li>
           <li>Acompanhe a produção do pedido pela sua conta.</li>
-          <li>Lojistas compram com preço de fábrica a partir de R$ 500.</li>
+          <li>Lojistas e artesãos compram com preço de fábrica a partir de R$ 300.</li>
         </ul>
       </>
     }>

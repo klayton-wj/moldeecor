@@ -138,7 +138,7 @@ export function ProductDetail({ slug, initial }: { slug: string; initial?: Produ
           {product.is_customizable && (
             <fieldset className="mt-8 rounded-3xl bg-algodao-100 p-6">
               <legend className="sr-only">Personalização</legend>
-              <p className="font-display text-2xl">Personalize o bordado</p>
+              <p className="font-display text-2xl">Personalize a peça</p>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 {schema.map((f) => f.type === "select" ? (
                   <SelectField key={f.key} label={f.label} optional={!f.required} value={custom[f.key] ?? ""} error={errors[f.key]}
@@ -160,7 +160,7 @@ export function ProductDetail({ slug, initial }: { slug: string; initial?: Produ
                 </div>
               )}
               <CheckField className="mt-5" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} error={errors._confirm}
-                label={<>Conferi: o bordado será <strong>{nameValue || "(nome)"}</strong>{thread ? <> em linha <strong>{thread}</strong></> : null}, exatamente como escrevi.</>} />
+                label={<>Conferi: o texto será <strong>{nameValue || "(nome)"}</strong>{thread ? <> em linha <strong>{thread}</strong></> : null}, exatamente como escrevi.</>} />
             </fieldset>
           )}
 

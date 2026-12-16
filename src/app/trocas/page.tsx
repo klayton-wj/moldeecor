@@ -3,17 +3,19 @@ import { StoreHeader } from "@/components/store/store-header";
 import { StoreFooter } from "@/components/store/store-footer";
 import { whatsappLink } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Trocas e devoluções", description: "Como trocar ou devolver um produto da Molde & Cor: prazos, peças quebradas no transporte e passo a passo.", alternates: { canonical: "./" } };
+export const metadata: Metadata = { title: "Trocas e devoluções", description: "Como trocar ou devolver uma peça da Molde & Cor: arrependimento, peça quebrada no transporte, defeito e passo a passo.", alternates: { canonical: "./" } };
 
 const BLOCKS: { t: string; p: string[] }[] = [
   { t: "Arrependimento: 7 dias", p: ["Comprou pelo site e mudou de ideia? Você tem 7 dias corridos a partir do recebimento para desistir, como garante o Código de Defesa do Consumidor (art. 49).",
-    "A peça precisa voltar sem uso, com etiqueta e na embalagem. Devolvemos o valor pago, incluindo o frete de ida, pelo mesmo meio de pagamento."] },
-  { t: "Peças com nome bordado", p: ["Peças personalizadas são feitas só para você. Por isso conferimos a grafia antes de bordar e pedimos sua confirmação no carrinho.",
-    "Se o bordado sair diferente do que você confirmou, refazemos sem custo. Para desistência de peça personalizada sem defeito, fale com a gente antes: avaliamos caso a caso."] },
-  { t: "Defeito de fabricação: 90 dias", p: ["Costura soltando, tecido com falha ou zíper com problema? Você tem 90 dias a partir do recebimento para reclamar. Consertamos, trocamos a peça ou devolvemos o valor."] },
-  { t: "Troca de tamanho ou cor", p: ["Trocamos uma vez, em até 30 dias, peças sem uso e sem personalização, se houver estoque. O frete de volta fica por sua conta; o de envio da nova peça, por nossa."] },
-  { t: "Revenda (atacado)", p: ["Pedidos de atacado têm a garantia de defeito de fabricação. Trocas por giro de estoque seguem o combinado comercial com cada revendedora."] },
-  { t: "Como pedir", p: ["Mande no WhatsApp o número do pedido, fotos da peça e o motivo. Respondemos em até 1 dia útil com a etiqueta de envio ou o endereço da fábrica para entrega em mãos (Vila Prudente, São Paulo)."] },
+    "A peça precisa voltar inteira, sem pintura e na embalagem em que chegou. Devolvemos o valor pago, incluindo o frete de ida, pelo mesmo meio de pagamento."] },
+  { t: "Peça quebrada no transporte", p: ["Gesso é frágil e embalamos cada peça com cuidado. Se mesmo assim ela chegar quebrada, fotografe a caixa e a peça antes de jogar a embalagem fora e fale com a gente em até 7 dias do recebimento.",
+    "Com as fotos, enviamos outra peça igual sem custo ou devolvemos o valor, como você preferir."] },
+  { t: "Defeito de fabricação: 90 dias", p: ["Rachadura, falha no molde ou bolha que comprometa a peça? Você tem 90 dias a partir do recebimento para reclamar. Trocamos a peça ou devolvemos o valor."] },
+  { t: "Peças pintadas sob encomenda", p: ["A pintura à mão é feita para o seu pedido, por isso cada peça é única e pode ter pequenas diferenças de tom em relação a outra igual.",
+    "Se a pintura chegar com defeito ou diferente do que foi combinado, refazemos sem custo. Para desistência de peça pintada sem defeito, fale com a gente antes: avaliamos caso a caso."] },
+  { t: "Peça pintada por você", p: ["Depois de pintada pelo cliente, a peça não pode ser devolvida por arrependimento, porque não pode mais ser vendida. A garantia de defeito de fabricação continua valendo."] },
+  { t: "Revenda (atacado)", p: ["Pedidos de atacado têm a mesma garantia para peças quebradas no transporte e defeitos de fabricação. Trocas por giro de estoque seguem o combinado com cada revendedor."] },
+  { t: "Como pedir", p: ["Mande no WhatsApp o número do pedido, fotos da peça e da embalagem e o motivo. Respondemos em até 1 dia útil com a etiqueta de envio ou o endereço da fábrica para entrega em mãos (Jardim São Gabriel, São Paulo)."] },
 ];
 
 export default function TrocasPage() {

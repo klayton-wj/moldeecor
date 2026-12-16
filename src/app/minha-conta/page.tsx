@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Gift, LogOut, Plus } from "lucide-react";
+import { LogOut, Plus } from "lucide-react";
 import { MyOrders } from "@/components/store/my-orders";
 import { AddressForm, DeleteAddressButton } from "@/components/store/address-form";
 import { RequireAuth } from "@/components/auth/require-auth";
@@ -75,12 +75,6 @@ function Conta() {
       <section className="mt-10">
         <h2 className="text-xl">Pedidos</h2>
         <MyOrders />
-      </section>
-
-      <section className="mt-10 rounded-3xl bg-algodao-100 p-5">
-        <h2 className="flex items-center gap-2 text-xl"><Gift className="size-5 text-rosa" aria-hidden /> Lista de chá de bebê</h2>
-        <p className="mt-1 text-tinta-soft">Monte a lista do enxoval e mande o link para a família presentear.</p>
-        <Link href="/listas/" className="mt-3 inline-flex min-h-12 items-center rounded-full bg-rosa px-6 font-extrabold text-white">Minhas listas</Link>
       </section>
 
       <div className="mt-12 flex flex-wrap gap-3">

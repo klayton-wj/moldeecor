@@ -184,7 +184,7 @@ function Detalhe() {
                       <p className="font-bold leading-snug">{i.product_name}</p>
                       {i.variant_name && <p className="text-sm text-tinta-soft">{i.variant_name}</p>}
                       {i.customization?.nome && (
-                        <p className="mt-1 text-sm">Bordado: <span className="text-2xl leading-none text-rosa" style={{ fontFamily: "var(--font-script)" }}>{i.customization.nome}</span></p>
+                        <p className="mt-1 text-sm">Personalização: <span className="text-2xl leading-none text-rosa" style={{ fontFamily: "var(--font-script)" }}>{i.customization.nome}</span></p>
                       )}
                       {extras.length > 0 && <p className="mt-0.5 text-xs text-tinta-soft">{extras.map(([k, v]) => `${k.replace(/_/g, " ")}: ${v}`).join(" · ")}</p>}
                       <p className="mt-1 text-sm text-tinta-soft">{i.quantity} × {brl(i.unit_price_cents)}</p>
