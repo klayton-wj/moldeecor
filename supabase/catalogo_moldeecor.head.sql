@@ -24,6 +24,6 @@ update public.settings set
 -- {{CATEGORIAS}}
 
 drop table if exists _cat;
-create temp table _cat (cat text, name text, slug text, dims text, ref text, sku text, retail int, wholesale int, launch boolean, painted int, painted_wholesale int, description text, seo_description text,
+create temp table _cat (cat text, name text, slug text, dims text, ref text, sku text, retail int, wholesale int, launch boolean, painted int, painted_wholesale int, description text, seo_description text, seo_title text,
   box_length int, box_width int, box_height int, weight_g int);
 insert into _cat values

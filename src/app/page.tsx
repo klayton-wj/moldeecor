@@ -6,7 +6,8 @@ import { HeroCarousel } from "@/components/store/hero-carousel";
 import { CategoryShelf, FeaturedShelf, PaintedShelf } from "@/components/home/shelf";
 import { SectionTitle, Wave } from "@/components/home/wave";
 import { BrandMark } from "@/components/layout/brand-mark";
-import { DEMO_CATEGORIES } from "@/lib/catalog";
+import { DEMO_CATEGORIES, hasPainted } from "@/lib/catalog";
+import { buildProducts } from "@/lib/catalog-build";
 import { lookFor } from "@/lib/editorial";
 import { cn } from "@/lib/utils";
 
@@ -39,7 +40,10 @@ const WAYS = [
   },
 ] as const;
 
-export default function Home() {
+export default async function Home() {
+  const all = (await buildProducts()).map((p) => ({ ...p, description: null, seo_description: null }));
+  const launches = all.filter((p) => p.featured).slice(0, 16);
+  const painted = all.filter(hasPainted).slice(0, 16);
   return (
     <>
       <StoreHeader />
@@ -66,6 +70,15 @@ export default function Home() {
           </div>
         </section>
 
+        {/* Título principal da página (o que a loja é, com as palavras que as pessoas buscam) */}
+        <section className="mx-auto max-w-7xl px-5 pt-10" aria-labelledby="home-h1">
+          <h1 id="home-h1" className="max-w-4xl text-3xl leading-tight sm:text-4xl">Artesanato em gesso direto da fábrica: peças para pintar, imagens e esculturas</h1>
+          <p className="mt-3 max-w-3xl text-lg text-tinta-soft">
+            Fábrica de peças de gesso em São Paulo com mais de 800 modelos: imagens de santos e de umbanda, budas, animais, personagens,
+            vasos e colunas. Compre a peça crua para pintar e revender, ou já pintada à mão. Varejo e atacado a partir de R$ 300.
+          </p>
+        </section>
+
         {/* Selos de confiança */}
         <section aria-label="Por que comprar na Molde & Cor" className="mx-auto max-w-7xl px-5 pt-6">
           <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -86,7 +99,7 @@ export default function Home() {
               const look = lookFor(c.slug, i);
               return (
                 <li key={c.slug}>
-                  <Link href={`/produtos/?categoria=${c.slug}`} className={cn("group flex min-h-36 flex-col justify-between rounded-3xl p-5 transition-transform hover:-translate-y-1", look.tint)}>
+                  <Link href={`/categoria/${c.slug}/`} className={cn("group flex min-h-36 flex-col justify-between rounded-3xl p-5 transition-transform hover:-translate-y-1", look.tint)}>
                     <look.icon className={cn("size-9", look.ink)} aria-hidden />
                     <span className="font-display text-xl leading-tight">{c.name}</span>
                   </Link>
@@ -96,9 +109,9 @@ export default function Home() {
           </ul>
         </section>
 
-        <FeaturedShelf />
+        <FeaturedShelf initial={launches} />
 
-        <PaintedShelf />
+        <PaintedShelf initial={painted} />
 
         {/* Cru ou pintado */}
         <section id="cru-ou-pintado" className="mt-16 scroll-mt-40 bg-nuvem" aria-labelledby="cru-h">

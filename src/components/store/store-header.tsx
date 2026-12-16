@@ -94,7 +94,7 @@ export function StoreHeader() {
         <ul className="flex min-w-0 flex-1 flex-wrap items-center gap-x-0.5 gap-y-1 whitespace-nowrap">
           <li><Link href="/produtos/" className="block rounded-full px-3 py-1.5 hover:bg-nuvem">Todos</Link></li>
           {cats.map((c, i) => (
-            <li key={c.id}><Link href={`/produtos/?categoria=${c.slug}`} className={cn("block rounded-full px-3 py-1.5 transition-colors", CHIP[i % CHIP.length])}>{c.name}</Link></li>
+            <li key={c.id}><Link href={`/categoria/${c.slug}/`} className={cn("block rounded-full px-3 py-1.5 transition-colors", CHIP[i % CHIP.length])}>{c.name}</Link></li>
           ))}
         </ul>
         <ul className="flex shrink-0 items-center gap-2 whitespace-nowrap">
@@ -111,7 +111,7 @@ export function StoreHeader() {
           <ul className="mt-6 flex flex-col text-lg font-bold">
             <li><Link onClick={() => setOpen(false)} href="/produtos/" className="block border-b border-tinta/8 py-3">Todos os produtos</Link></li>
             {cats.map((c) => (
-              <li key={c.id}><Link onClick={() => setOpen(false)} href={`/produtos/?categoria=${c.slug}`} className="block border-b border-tinta/8 py-3">{c.name}</Link></li>
+              <li key={c.id}><Link onClick={() => setOpen(false)} href={`/categoria/${c.slug}/`} className="block border-b border-tinta/8 py-3">{c.name}</Link></li>
             ))}
             <li><Link onClick={() => setOpen(false)} href="/revenda/" className="block py-3 text-rosa">Seja revendedor</Link></li>
             {isStaff && <li><Link onClick={() => setOpen(false)} href={profile?.role === "ADMIN" ? "/painel/" : "/pedidos/"} className="mt-2 block rounded-2xl bg-sol px-4 py-3">{profile?.role === "ADMIN" ? "Painel da fábrica" : "Central de Pedidos"}</Link></li>}

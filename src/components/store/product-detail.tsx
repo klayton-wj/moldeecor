@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Check, ChevronLeft, ChevronRight, Minus, Plus, ShoppingBag } from "lucide-react";
 import { ProductImage } from "@/components/store/product-image";
 import { ShippingEstimate } from "@/components/store/shipping-estimate";
+import { productAlt } from "@/lib/seo";
 import { ProductGrid } from "@/components/store/featured-products";
 import { CheckField, SelectField, TextField } from "@/components/ui/field";
 import { fetchProduct, fetchWholesalePrices, type Product } from "@/lib/catalog";
@@ -88,13 +89,13 @@ export function ProductDetail({ slug, initial }: { slug: string; initial?: Produ
     <main className="mx-auto max-w-7xl px-5 py-8">
       <nav aria-label="Você está em" className="text-sm text-tinta-soft">
         <Link href="/" className="hover:underline">Início</Link> /{" "}
-        {product.categories && <><Link href={`/produtos/?categoria=${product.categories.slug}`} className="hover:underline">{product.categories.name}</Link> / </>}
+        {product.categories && <><Link href={`/categoria/${product.categories.slug}/`} className="hover:underline">{product.categories.name}</Link> / </>}
         {product.name}
       </nav>
 
       <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-2 lg:gap-10">
         <div className="min-w-0">
-          <Gallery images={product.images} name={product.name} photo={photo} setPhoto={setPhoto}
+          <Gallery images={product.images} name={productAlt(product)} photo={photo} setPhoto={setPhoto}
             overlay={product.is_customizable && nameValue && !product.images.length ? (
               <p className="absolute inset-x-0 bottom-10 text-center text-6xl" style={{ fontFamily: "var(--font-script)", color: THREAD_HEX[thread ?? ""] ?? "#d97f9b" }}>{nameValue}</p>
             ) : null} />
@@ -102,6 +103,9 @@ export function ProductDetail({ slug, initial }: { slug: string; initial?: Produ
 
         <div className="min-w-0">
           <h1 className="text-4xl sm:text-5xl">{product.name}</h1>
+          <p className="mt-2 text-tinta-soft">
+            Peça de gesso{product.dimensions ? ` · ${product.dimensions}` : ""}{product.reference ? ` · Ref. ${product.reference}` : ""}
+          </p>
           <RatingSummary productId={product.id} />
           <p className="mt-4">
             {variant.compare_at_price_cents && variant.compare_at_price_cents > variant.retail_price_cents && <span className="mr-3 text-lg text-tinta-soft line-through">{brl(variant.compare_at_price_cents)}</span>}

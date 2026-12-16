@@ -4,7 +4,7 @@ insert into public.products (category_id, name, slug, description, images, featu
 select c.id, t.name, t.slug,
   t.description,
   array['/produtos/' || t.slug || '.webp'], t.launch, t.ref, t.dims,
-  t.name || coalesce(' ' || t.dims, '') || ' em gesso | Molde & Cor',
+  t.seo_title,
   t.seo_description
 from _cat t join public.categories c on c.slug = t.cat
 on conflict (slug) do update set category_id = excluded.category_id, name = excluded.name, images = excluded.images,

@@ -16,16 +16,18 @@ type Props = {
   /** Avisa quantas peças sobraram depois dos filtros (para o contador da página). */
   onTotal?: (total: number) => void;
   onClearFilters?: () => void;
+  /** Lista já pronta (gerada no build): aparece na hora e o Google lê; o banco atualiza depois. */
+  initial?: Product[];
 };
 
-export function ProductGrid({ categorySlug, q, featured, limit, painted, filters, onTotal, onClearFilters }: Props) {
-  const [all, setAll] = useState<Product[] | null>(null);
+export function ProductGrid({ categorySlug, q, featured, limit, painted, filters, onTotal, onClearFilters, initial }: Props) {
+  const [all, setAll] = useState<Product[] | null>(initial ?? null);
   const [wholesale, setWholesale] = useState<Record<string, number>>({});
   const [page, setPage] = useState(1);
 
   useEffect(() => {
     let alive = true;
-    setAll(null);
+    if (!initial) setAll(null);
     fetchProducts({ categorySlug, q, featured, painted }).then((list) => {
       if (!alive) return;
       setAll(list);
@@ -33,7 +35,7 @@ export function ProductGrid({ categorySlug, q, featured, limit, painted, filters
       if (q && q.trim().length >= 2 && isSupabaseConfigured) getSupabase().rpc("log_search", { p_term: q, p_results: list.length }).then(() => {}, () => {});
     });
     return () => { alive = false; };
-  }, [categorySlug, q, featured, painted]);
+  }, [categorySlug, q, featured, painted]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const filtered = useMemo(() => (all && filters ? applyFilters(all, filters) : all), [all, filters]);
   const filterKey = JSON.stringify(filters ?? null);

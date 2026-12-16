@@ -7,12 +7,12 @@ import { fetchProducts, fetchWholesalePrices, type Product } from "@/lib/catalog
 import { cn } from "@/lib/utils";
 import { SectionTitle } from "./wave";
 
-function useProducts(opts: { featured?: boolean; categorySlug?: string; painted?: boolean }) {
-  const [list, setList] = useState<Product[] | null>(null);
+function useProducts(opts: { featured?: boolean; categorySlug?: string; painted?: boolean }, initial?: Product[]) {
+  const [list, setList] = useState<Product[] | null>(initial ?? null);
   const [ws, setWs] = useState<Record<string, number>>({});
   useEffect(() => {
     let alive = true;
-    setList(null);
+    if (!initial) setList(null);
     fetchProducts(opts).then(async (l) => {
       if (!alive) return;
       setList(l);
@@ -49,8 +49,9 @@ export function ProductRow({ list, ws }: { list: Product[] | null; ws: Record<st
   );
 }
 
-export function FeaturedShelf() {
-  const { list, ws } = useProducts({ featured: true });
+/** `initial`: peças já prontas no HTML (geradas no build), para o Google ver os links. */
+export function FeaturedShelf({ initial }: { initial?: Product[] }) {
+  const { list, ws } = useProducts({ featured: true }, initial);
   return (
     <section className="mx-auto max-w-7xl px-5 pt-16" aria-labelledby="queridinhos-h">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
@@ -89,14 +90,14 @@ export function CategoryShelf() {
         ))}
       </div>
       <div role="tabpanel"><ProductRow list={list} ws={ws} /></div>
-      <Link href={`/produtos/?categoria=${tab}`} className="font-extrabold text-rosa hover:underline">Ver todos de {TABS.find((t) => t.slug === tab)?.label.toLowerCase()}</Link>
+      <Link href={`/categoria/${tab}/`} className="font-extrabold text-rosa hover:underline">Ver todos de {TABS.find((t) => t.slug === tab)?.label.toLowerCase()}</Link>
     </section>
   );
 }
 
 /** Peças que a fábrica também vende pintadas à mão. */
-export function PaintedShelf() {
-  const { list, ws } = useProducts({ painted: true });
+export function PaintedShelf({ initial }: { initial?: Product[] }) {
+  const { list, ws } = useProducts({ painted: true }, initial);
   return (
     <section className="mx-auto max-w-7xl px-5 pt-16" aria-labelledby="pintadas-h">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">

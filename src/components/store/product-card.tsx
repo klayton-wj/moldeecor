@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ProductImage } from "./product-image";
 import { hasPainted, minPrice, productHref, type Product } from "@/lib/catalog";
 import { brl, cn } from "@/lib/utils";
+import { productAlt } from "@/lib/seo";
 
 const TINTS = ["bg-algodao-100", "bg-elefante-100", "bg-sol-100", "bg-menta-100"];
 
@@ -15,7 +16,7 @@ export function ProductCard({ product, seed = 0, wholesaleFrom }: { product: Pro
   return (
     <Link href={productHref(product.slug)} className="group flex h-full flex-col rounded-[1.5rem] bg-white p-2 sm:rounded-[1.75rem] sm:p-3 shadow-[0_1px_0_rgba(31,51,84,.06),0_12px_30px_-18px_rgba(31,51,84,.35)] transition-transform hover:-translate-y-1">
       <div className={cn("relative aspect-square overflow-hidden rounded-[1.4rem]", TINTS[seed % TINTS.length])}>
-        <ProductImage src={product.images[0]} alt={product.name} seed={seed} className="transition-transform duration-500 group-hover:scale-105" />
+        <ProductImage src={product.images[0]} alt={productAlt(product)} seed={seed} className="transition-transform duration-500 group-hover:scale-105" />
         <div className="absolute left-2.5 top-2.5 flex flex-col items-start gap-1.5">
           {off >= 5 && <span className="rounded-full bg-rosa px-2.5 py-1 text-xs font-black text-white">{off}% OFF</span>}
           {hasPainted(product) && <span className="rounded-full bg-sol px-2.5 py-1 text-xs font-extrabold text-tinta">Também pintada</span>}

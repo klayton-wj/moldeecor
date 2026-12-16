@@ -77,7 +77,7 @@ const B = (id: string, title: string, subtitle: string, cta_label: string, cta_h
 export const DEMO_BANNERS: Banner[] = [
   B("b1", "Do gesso cru à peça pintada", "Peças feitas na nossa fábrica em São Paulo. Compre cru para pintar e revender, ou pintado para decorar.", "Ver catálogo", "/produtos/", "nossa-senhora-de-nazare-28x17", "linho"),
   B("b2", "Atacado a partir de R$ 300", "Misture modelos e tamanhos no mesmo pedido. Preço de fábrica para lojas, artesãos e revendedores.", "Quero revender", "/revenda/", "pantera-correndo-p-10x36", "rosa"),
-  B("b3", "Umbanda, santos e esotéricos", "Orixás, exus, ciganas, santos e deusas em vários tamanhos, prontos para pintar.", "Ver umbanda e candomblé", "/produtos/?categoria=umbanda-candomble", "cigana-43x18", "azul"),
+  B("b3", "Umbanda, santos e esotéricos", "Orixás, exus, ciganas, santos e deusas em vários tamanhos, prontos para pintar.", "Ver umbanda e candomblé", "/categoria/umbanda-candomble/", "cigana-43x18", "azul"),
 ];
 
 export async function fetchCategories(): Promise<Category[]> {

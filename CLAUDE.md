@@ -49,7 +49,15 @@ Next.js 16 (App Router, `output: "export"`) · TypeScript · Tailwind CSS 4 · c
 - A proteção real é o RLS/RPC: `admin_save_product`, `set_role_by_email` exigem ADMIN; `create_manual_order` ADMIN/ATENDIMENTO.
 - IA (Gemini, plano grátis): só recebe dados de PRODUTO, nunca de clientes/pedidos.
 
-## SEO
+## SEO (tráfego orgânico é o canal principal)
+- Seções têm página própria gerada no build: `/categoria/<slug>/` (H1 com palavra-chave, texto de abertura e "Sobre",
+  TODAS as peças no HTML via `StaticGrid` como fallback do `Suspense`, filtros por cima com `CatalogView`, JSON-LD
+  CollectionPage + ItemList + Breadcrumb). Textos em `lib/seo.ts` (`SECTION_SEO`, `productTitle`, `productAlt`, com testes).
+  `/produtos/?categoria=` redireciona para `/categoria/`. Nunca linke seção por query string.
+- Peça: título "Nome em Gesso 25 x 17 cm para Pintar | Molde & Cor", alt da foto com material e medida, JSON-LD Product
+  (material, mpn, medidas, imagem absoluta), "Mais peças de <seção>" (links internos) gerado no build.
+- Início tem H1 e as prateleiras já vêm no HTML (`initial`). Guia `/guia/como-pintar-pecas-de-gesso/` (Article + FAQ).
+- Sitemap com seções, guia, peças e fotos. Listas passam produtos sem `description` para a página ficar leve.
 - `/produto/[slug]/` é gerado no build (`src/lib/catalog-build.ts` lê o Supabase na hora do build) com metadata,
   Open Graph e JSON-LD. Produto criado depois do build abre pela `not-found.tsx` (lê o banco no navegador) até o
   próximo build (workflow roda a cada 6 h). `sitemap.ts` e `robots.ts` são estáticos.

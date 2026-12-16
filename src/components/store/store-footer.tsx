@@ -22,9 +22,9 @@ export function StoreFooter() {
           <h2 className="text-xl text-sol">Compre</h2>
           <ul className="mt-2 flex flex-col text-[0.95rem]">
             <li><Link href="/produtos/" className="inline-flex min-h-11 items-center hover:text-white hover:underline">Todos os produtos</Link></li>
-            <li><Link href="/produtos/?categoria=umbanda-candomble" className="inline-flex min-h-11 items-center hover:text-white hover:underline">Umbanda e Candomblé</Link></li>
-            <li><Link href="/produtos/?categoria=catolicos" className="inline-flex min-h-11 items-center hover:text-white hover:underline">Santos e Arte Sacra</Link></li>
-            <li><Link href="/produtos/?categoria=animais" className="inline-flex min-h-11 items-center hover:text-white hover:underline">Animais</Link></li>
+            <li><Link href="/categoria/umbanda-candomble/" className="inline-flex min-h-11 items-center hover:text-white hover:underline">Umbanda e Candomblé</Link></li>
+            <li><Link href="/categoria/catolicos/" className="inline-flex min-h-11 items-center hover:text-white hover:underline">Santos e Arte Sacra</Link></li>
+            <li><Link href="/categoria/animais/" className="inline-flex min-h-11 items-center hover:text-white hover:underline">Animais</Link></li>
             <li><Link href="/revenda/" className="inline-flex min-h-11 items-center hover:text-white hover:underline">Revenda e atacado</Link></li>
           </ul>
         </div>
@@ -39,6 +39,7 @@ export function StoreFooter() {
         <div>
           <h2 className="text-xl text-sol">Institucional</h2>
           <ul className="mt-2 flex flex-col text-[0.95rem]">
+            <li><Link href="/guia/como-pintar-pecas-de-gesso/" className="inline-flex min-h-11 items-center hover:text-white hover:underline">Como pintar gesso</Link></li>
             <li><Link href="/trocas/" className="inline-flex min-h-11 items-center hover:text-white hover:underline">Trocas e devoluções</Link></li>
             <li><Link href="/termos/" className="inline-flex min-h-11 items-center hover:text-white hover:underline">Termos de uso</Link></li>
             <li><Link href="/privacidade/" className="inline-flex min-h-11 items-center hover:text-white hover:underline">Política de privacidade</Link></li>

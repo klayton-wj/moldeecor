@@ -139,3 +139,10 @@ def descrever(nome, secao, dims, ref, pintada):
 def seo(nome, secao, dims):
     base = f'{nome} em gesso' + (f' ({dims})' if dims else '')
     return (base + ', crua para pintar ou pintada. Direto da fábrica Molde & Cor em São Paulo, varejo e atacado.')[:158]
+
+
+def titulo(nome, dims):
+    """Mesmo formato de productTitle (src/lib/seo.ts): 'Pantera P em Gesso 25 x 17 cm para Pintar'."""
+    d = f' {dims}' if dims else ''
+    full = f'{nome} em Gesso{d} para Pintar'
+    return full if len(full) <= 58 else f'{nome} em Gesso{d}'[:58]
